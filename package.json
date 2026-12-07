@@ -18,5 +18,26 @@
     "check:generated": "npm run generate:sqlc && npm run generate:client && git diff --exit-code -- apps/backend/internal/database/db packages/api-client/src/generated",
     "check": "npm run test:backend && npm run typecheck:frontend && npm run build && npm run check:generated",
     "test": "npm run test --workspaces --if-present"
+  },
+  "overrides": {
+    "zod": "4.6.6",
+    "ws": "8.23.0",
+    "vitest": "3.2.6",
+    "vite": "7.3.7",
+    "tinypool": "2.1.2",
+    "source-map-js": "1.2.2",
+    "seroval": "1.6.8",
+    "postcss": "8.5.18",
+    "nodemailer": "10.0.6",
+    "nanoid": "3.3.18",
+    "kysely": "0.28.17",
+    "js-yaml": "4.3.2",
+    "hono": "4.12.25",
+    "handlebars": "4.7.10",
+    "defu": "6.1.5",
+    "cross-spawn": "7.1.1",
+    "body-parser": "2.4.0",
+    "better-auth": "1.7.7",
+    "@modelcontextprotocol/sdk": "1.32.0"
   }
 }
