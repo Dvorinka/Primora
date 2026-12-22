@@ -1,253 +1,47 @@
-# PRIMORA — Backend Platform OS (System Design Spec)
-
-A self-hosted developer platform inspired by Appwrite-style UX, built for:
-- speed
-- clarity
-- composability
-- low resource usage
-- full backend ownership
-
----
-
-# 🧠 Core Philosophy
-
-Primora is not a BaaS.
-
-It is a:
-
-> **Backend Operating System for building products**
-
-Everything is explicit. Nothing is hidden.
-
----
-
-# ⚙️ System Principles
-
-- No vendor lock-in
-- No managed backend services
-- Full control over auth, DB, storage, API
-- Minimal runtime overhead
-- Local-first / self-host-first architecture
-- Predictable performance under load
-
----
-
-# 🧱 High-Level Architecture
-
-
-Frontend (SolidJS / React)
-↓
-Go Backend (Gin API Layer)
-↓
-PostgreSQL + DragonflyDB
-↓
-Local File System Buckets
-
-
----
-
-# 🧩 Core System Modules
-
-## 1. Auth System
-- Custom JWT OR Better Auth integration layer
-- Session validation handled in Go
-- Token-based API access
-
-Rules:
-- Backend owns auth enforcement
-- No external auth dependency
-- All roles & permissions stored in Postgres
-
----
-
-## 2. API Layer (Go)
-
-Stack:
-- Gin (HTTP server)
-- OpenAPI spec generation
-- REST-first design
-
-Responsibilities:
-- routing
-- validation
-- auth enforcement
-- business logic execution
-
----
-
-## 3. Database Layer
-
-PostgreSQL is the single source of truth.
-
-Tools:
-- sqlc (type-safe queries)
-- goose (migrations)
-
-Rules:
-- No ORM abstraction layers
-- No dynamic schema generation
-- Explicit schema evolution only
-
----
-
-## 4. Cache Layer
-
-DragonflyDB used for:
-- session caching
-- rate limiting
-- hot API responses
-- temporary state
-
-NOT used for:
-- persistent storage
-- critical business data
-
----
-
-## 5. File Storage System
-
-Local filesystem-based bucket system:
-
-
-/data
-/bucket_users
-/bucket_projects
-/bucket_assets
-
-
-Features:
-- streaming uploads (no full memory load)
-- chunked writes
-- metadata stored in Postgres
-- fast local reads
-- no external S3 dependency
-
----
-
-## 6. OpenAPI System
-
-- Go generates OpenAPI spec
-- Frontend auto-consumes API contracts
-- Optional SDK generation for:
-  - TypeScript
-  - Python
-  - Rust
-  - Java
-
----
-
-# 🖥️ Frontend System
-
-## Default Stack
-
-- SolidJS (primary)
-- React (fallback only when required)
-
----
-
-## Required Tooling
-
-- Vite
-- TypeScript (strict mode)
-- Tailwind CSS
-
----
-
-## UI Libraries
-
-- Ark UI (Solid)
-- shadcn / shadcn-solid
-
----
-
-## UI Requirements
-
-- Fully responsive
-- Dark / light mode support
-- Accessibility-first design (ARIA compliant)
-- Keyboard navigation support
-
----
-
-# 🎨 UI Design Principles
-
-- Dark-first interface
-- Dense but breathable layout
-- Card-based system
-- Clear hierarchy via contrast
-- Minimal animation usage
-- Blue accent system (`#19a3d9`)
-
----
-
-# ⚡ Performance Targets
-
-- API latency: < 50ms local
-- UI render: < 100ms interaction response
-- Go backend memory: low footprint (<150MB typical)
-- Idle CPU: near zero
-- File streaming: zero-copy when possible
-
----
-
-# 🧱 Backend Ownership Rules
-
-Backend owns:
-
-- authentication
-- authorization
-- API logic
-- database access
-- business rules
-
-Frontend NEVER:
-- validates security logic
-- enforces permissions
-- directly accesses DB
-
----
-
-# 🚀 Deployment Model
-
-Primary target:
-- Railway
-- single container deploy
-- optional volume for file storage
-
-Constraints:
-- minimal service count
-- no microservice sprawl
-- no external dependencies required
-
----
-
-# 🧠 Scalability Model
-
-Primora scales by:
-
-- stateless Go API layer
-- Postgres indexing + optimization
-- Dragonfly caching layer
-- optional horizontal API scaling
-
-File system scales via:
-- disk expansion
-- optional migration layer later
-
----
-
-# 🧩 Summary
-
-Primora is:
-
-> A fully self-owned backend operating system combining Go, Postgres, and a modern frontend layer, designed for clarity, speed, and full control.
-
-It avoids:
-- BaaS lock-in
-- hidden abstractions
-- unnecessary distributed complexity
-
-It prioritizes:
-- explicit systems
-- predictable behavior
-- developer control
+# Grille - Backend Architecture
+
+Authoritative architecture spec for `apps/backend` and `apps/auth`. Grille is a self-hosted backend operating system built for explicit boundaries, predictable performance, and zero vendor lock-in.
+
+## Stack
+
+- **API server**: Go 1.26 + Gin (`apps/backend`), structured JSON logging, CGO-free build
+- **Database**: PostgreSQL 17 with `goose` versioned migrations (`apps/backend/db/migrations`) and `sqlc` v1.29.0 type-safe queries (`apps/backend/internal/database/db`)
+- **Cache / rate limits**: DragonflyDB (Redis-compatible)
+- **Auth service**: Better Auth + Hono (`apps/auth`), cookie sessions, optional OAuth, JWTs verified by Go against JWKS
+- **Database tooling**: persistent `@dbx-app/mcp-server` stdio subprocess exposed over REST (90+ drivers)
+- **Object storage**: local filesystem default (`BACKEND_STORAGE_DRIVER=local`) or stdlib SigV4 S3-compatible driver (`BACKEND_STORAGE_DRIVER=s3`) with presigned GET/PUT URLs
+- **Functions runtime**: JS/TS executed via `bun` or `deno` using host `exec` (default) or ephemeral locked-down `docker` containers (`FUNCTIONS_DRIVER=docker`)
+- **Contract**: OpenAPI (`apps/backend/openapi/openapi.yaml`) generates `@grille/api-client` (`packages/api-client/src/generated`)
+
+## Core Modules
+
+| Module | Location | Responsibility |
+|---|---|---|
+| Config & env | `internal/config` | Typed runtime config, legacy `PRIMORA_*` fallback shims |
+| Middleware | `internal/middleware` | Request ID, CORS, compression (`*/stream` bypass), rate limiting, JWT/API-key auth, scope enforcement |
+| Handlers | `internal/handlers` | HTTP routing, validation, error mapping (`pgx.ErrNoRows` -> 404, `PgError` codes -> 400/409, `InputError` -> 400) |
+| Services | `internal/services` | Platform, DBX, telemetry, webhooks, inbound hooks, alerts, scheduler, functions, secrets, logins, email, retention |
+| Storage | `internal/storage` | Local disk store and stdlib SigV4 S3 store with presign support |
+| Secrets | `internal/secrets` | AES-256-GCM encryption at rest via `GRILLE_ENCRYPTION_KEY` |
+| Observability | `internal/observability` | In-memory Prometheus metrics exporter (`/api/v1/metrics`) |
+
+## Security and Isolation
+
+- **Scoped API keys**: `prm_<prefix>_<secret>` stored hashed with scopes `ingest`, `read`, `write`, `admin`. Legacy unscoped keys act as `admin`.
+- **Backwards compatibility**: inbound auth and webhook headers accept both `X-Grille-Key` / `X-Grille-Signature` and legacy `X-Primora-Key` / `X-Primora-Signature`.
+- **SSRF protection**: outbound webhooks and scheduled jobs block cloud metadata addresses (`169.254.169.254`, `fd00:ec2::254`) and non-canonical decimal/hex loopback encodings.
+- **Audit trail**: mutating requests and secret/login reveals write actor-attributed rows (`actor_type`: `user` | `api_key` | `system`, `actor_name`, `metadata`, `request_id`).
+- **Vault boundaries**: project secrets and logins never return plaintext from list endpoints; reveal endpoints require `write` or higher and always emit an audit entry.
+
+## Concurrency and HA
+
+- **Advisory lock leadership**: `JobScheduler` and `alertEvaluator` each hold a session-scoped PostgreSQL advisory lock on a dedicated pinned connection so only one replica scans due work. Manual and inbound-hook triggers work on any replica.
+- **Event fan-out**: `publishEvent` dispatches domain events (`document.*`, `object.*`, `job.run`, `issue.created`, `alert.*`, `deploy.marker`, `inbound.received`, `custom.*`) to SSE subscribers, wildcard webhooks, and matching `event_pattern` functions. Presence updates (`presence.update`) remain stream-only.
+- **Graceful shutdown**: `http.Server` drains in-flight requests for up to 10 seconds on SIGTERM/SIGINT and releases advisory locks cleanly.
+
+## Quality Gates
+
+- `cd apps/backend && go test ./...`
+- `npm run check:generated` (verifies zero drift for sqlc v1.29.0 and OpenAPI client)
+- `goose` up / reset / up migration round-trip in CI
+- `scripts/smoke-e2e.sh` against the live Compose stack

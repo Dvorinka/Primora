@@ -1,258 +1,47 @@
-# PRIMORA — Frontend System Architecture (SolidJS / React Hybrid)
+# Grille - Frontend Architecture
 
-A modern, developer-focused UI system for Primora.
+Authoritative architecture spec for `apps/frontend`. The dashboard is a calm, fast, keyboard-first SolidJS console built around the Cardan turning-grille metaphor: bottle-green ciphertext ground, chamfered plates, and warm lamp-brass highlights strictly reserved for what is active, lit, or next.
 
----
+## Stack
 
-## Table of Contents
+- **Framework**: SolidJS 1.9 + TypeScript (strict)
+- **Bundler**: Vite 8 + `@tailwindcss/vite` (Tailwind CSS v4) + `vite-plugin-pwa`
+- **API client**: `@grille/api-client` (generated from `apps/backend/openapi/openapi.yaml`)
+- **Auth client**: `better-auth/solid` with `adminClient` plugin
+- **Typography**: Self-hosted variable fonts `@fontsource-variable/martian-mono` (headings, key cells, cipher noise, code) and `@fontsource-variable/schibsted-grotesk` (body UI)
+- **Testing**: Vitest 3 + jsdom + `@solidjs/testing-library`
 
-- [🧠 Frontend Philosophy](#-frontend-philosophy)
-- [⚙️ Tech Stack](#-tech-stack)
-  - [Default Stack (Primary)](#default-stack-primary)
-  - [Fallback Stack](#fallback-stack)
-- [UI Libraries](#ui-libraries)
-- [🎨 UI System Design](#-ui-system-design)
-  - [Core Visual Language](#core-visual-language)
-  - [Color System](#color-system)
-  - [Grid System](#grid-system)
-  - [Core UI Components](#core-ui-components)
-- [⚡ Interaction Design](#-interaction-design)
-- [♿ Accessibility](#-accessibility)
-- [📱 Responsiveness](#-responsiveness)
-- [🧠 Component Strategy](#-component-strategy)
-- [🚀 Summary](#-summary)
+## Directory Structure
 
----
-
-## 🧠 Frontend Philosophy
-
-- UI is a **control surface**, not decoration
-- Everything is data-first
-- Navigation is project-centric
-- Components are reusable system blocks
-- Minimal runtime overhead
-
----
-
-## ⚙️ Tech Stack
-
-### Default Stack (Primary)
-
-- SolidJS (preferred)
-- Vite
-- TypeScript (strict mode)
-- Tailwind CSS
-
-### Fallback Stack
-
-React is ONLY used when:
-- The ecosystem requires it
-- A third-party library is React-only
-- Migration constraints exist
-
----
-
-## UI Libraries
-
-- Ark UI (Solid)
-- shadcn-solid (preferred implementation layer)
-- shadcn/ui (React fallback)
-
----
-
-## 🎨 UI System Design
-
-### Core Visual Language
-
-- Dark-first UI system
-- Blue accent: `#19a3d9`
-- Card-based layout system
-- Soft borders, minimal shadows
-- High contrast typography hierarchy
-
-### Color System
-
-```css
-:root {
-  --bg-main: #131315;
-  --bg-subtle: #19191c;
-  --bg-elevated: #1d1d21;
-
-  --surface-2: #2d2d31;
-  --surface-3: #4a4a4d;
-
-  --border: #252529;
-  --border-strong: #3e3e42;
-
-  --text-primary: #ededf0;
-  --text-secondary: #bebec4;
-  --text-muted: #5b5b5f;
-
-  --accent: #19a3d9;
-}
+```
+apps/frontend/src/
+  app/          Shell, Gate, Line, read-line parser, nav registry, session, workspace context, fetch/SSE helpers
+  cipher/       Fleissner 8x8 turning grille, Mark/Wordmark, CipherBand, Decipher, Sealed countdown, seeded noise
+  features/     15 independent feature modules:
+                  overview, databases, collections, storage, functions,
+                  schedules, connections, telemetry, audit,
+                  agents, vault, members, signins, projects, settings
+  lib/          API config, auth client, demo-mode (full OpenAPI parity), documentQuery, schedule, slug, audit, needs, env-file, format, invoke, views
+  ui/           Shared primitives: controls (Button, IconButton, DeleteButton, CopyButton, Input, Textarea, Select, Check, Choice), layout (PageIntro, Plate, Tag, Table, Empty, Loading, Failed, Sheet, SheetForm), square-cap icons
 ```
 
-**Typography**
-- Primary: Inter
-- Brand: Aeonik Pro
-- Mono: Fira Code
+## Core Design System (`src/index.css`)
 
-**Hierarchy:**
-- H1: product pages
-- H2: sections
-- H3: cards
-- body: default
-- small: metadata
+- **Dark theme (default)**: `--ground: #0e231e`, `--plate: #14302a`, `--raised: #1d4038`, `--line: #2a5246`, `--well: #0a1b17`, `--text: #eef4e6`, `--soft: #a6c6b6`, `--lamp: #ffd76a`, `--signal: #6fe0a0`, `--alarm: #ff8a6c`.
+- **Light theme**: `--ground: #dfe8dc`, `--plate: #f3f7ef`, `--raised: #ffffff`, `--line: #bccdbd`, `--well: #e8efe4`, `--text: #10241e`, `--soft: #456055`, `--accent: #0f4a3a`, `--lamp: #ffd76a`, `--signal: #0b7a47`, `--alarm: #b3361a`.
+- **Shape**: Chamfered top-right corner on plates and primary buttons (`linear-gradient(225deg, transparent ...)`). Zero rounded-pill clutter.
+- **Motion**: Subtle cipher decipher settling on page headers, `The Line` output, and revealed secrets. Fully disabled under `prefers-reduced-motion: reduce`.
 
-### 🧱 Layout System
+## Navigation and State
 
-**Global Layout Pattern**
-```
-Sidebar → Context Header → Content Grid → Detail Panels
-```
+- **Hash routing**: `src/lib/views.ts` is the single source of truth for view IDs, URL hashes (`#telemetry`), document titles, rail navigation (`src/app/nav.ts`), and `g+<letter>` keyboard chords.
+- **Workspace context (`src/app/workspace.tsx`)**: owns active org/project (persisted in `localStorage`), theme, permission predicates (`canOrg`, `canAdmin`, `canWrite`, `isInstanceAdmin`), action busy tracking, Line log, and the one-time `KeySheet` modal.
+- **Demo mode (`?demo=true`)**: `api(Service)` transparently returns `demoService`, which mirrors the exact parameter and return contracts of `@grille/api-client` across all 15 views.
 
-### Grid System
+## Safety and UX Guarantees
 
-- 12-column responsive grid
-- Auto-fit dashboard cards
-
-```css
-.grid {
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-}
-```
-
-**Spacing System**
-- Base unit: 8px
-- Card padding: 16–24px
-- Section spacing: 24–40px
-
-**Border Radius**
-```css
-:root {
-  --radius: 12px;
-}
-```
-
-Applied consistently across:
-- Cards
-- Inputs
-- Buttons
-- Modals
-
-### 🧩 Core UI Components
-
-1. **Dashboard Card**
-   - Used for:
-     - Metrics
-     - Stats
-     - Charts
-   - Structure:
-     - Label (muted)
-     - Value (primary)
-     - Optional chart
-
-2. **Sidebar Navigation**
-   - Persistent left layout
-   - Icon + label
-   - Active state highlight (accent background)
-   - Collapsible groups
-
-   **Active state:**
-   ```css
-   background: rgba(25, 163, 217, 0.12);
-   border-left: accent line;
-   ```
-
-3. **Tables**
-   - Used for:
-     - Users
-     - Logs
-     - Files
-     - API keys
-   - Design:
-     - Minimal borders
-     - Hover highlight
-     - Compact spacing
-     - Fast scan readability
-
-4. **File Explorer UI**
-   - Tree navigation (left)
-   - File list (center)
-   - Optional preview panel (right)
-
-   **Features:**
-   - Drag & drop upload
-   - Streaming upload
-   - Instant metadata fetch
-
-5. **Charts**
-   - Minimal grid lines
-   - Single accent color
-   - No heavy gradients
-   - Focus on readability
-
-6. **Buttons**
-   - **Primary:**
-     ```css
-     background: #19a3d9;
-     color: white;
-     ```
-   - **Secondary:**
-     ```css
-     background: surface-based;
-     border: subtle border;
-     ```
-
----
-
-## ⚡ Interaction Design
-
-- Hover: 150ms ease
-- Modal open: 200ms
-- No excessive animations
-- Instant navigation priority
-
----
-
-## ♿ Accessibility
-
-**Mandatory Features:**
-- Full ARIA labeling
-- Keyboard navigation support
-- Visible focus states
-- Contrast compliance (WCAG AA minimum)
-- Screen reader compatibility
-
----
-
-## 📱 Responsiveness
-
-- Mobile-first layout scaling
-- Sidebar collapses into drawer
-- Tables become stacked cards on small screens
-- Charts remain responsive
-
----
-
-## 🧠 Component Strategy
-
-- Fully reusable primitives
-- No page-specific UI components
-- Composition over inheritance
-- Predictable props structure
-
----
-
-## 🚀 Summary
-
-Primora frontend is:
-
-A fast, accessible, system-driven developer UI built with SolidJS-first architecture and React compatibility fallback.
-
-It prioritizes:
-- Speed
-- Clarity
-- Accessibility
-- Consistency
-- Developer ergonomics
+- **The Line (`Ctrl+K`)**: deterministic parser (`read-line.ts`), zero LLM calls, displays exact execution plan before Enter, rejects destructive verbs (`delete`, `drop`, `revoke`, `rm`), defaults keys to `read`, refuses `KEY=value` secrets in `seal`.
+- **Two-step destructive confirmation**: row deletions use `DeleteButton` (arm for 3s, confirm on second press); project/org deletions use dedicated confirmation `Sheet` dialogs.
+- **Auto-sealing secrets**: `Sealed` displays deterministic name-seeded cipher groups and re-seals revealed plaintext after 12 seconds.
+- **Responsive tables**: wide grids automatically stack into labeled records (`data-label`) below `900px` with zero horizontal overflow at `390px`; raw SQL grids keep horizontal scroll via `.table-raw`.
+- **Accessibility**: native `<dialog>` sheets for focus trap and Escape handling, skip link, `aria-current`, `aria-live` on The Line plan output, screen-reader-only text paired with cipher animations.

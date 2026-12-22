@@ -1,18 +1,19 @@
 <p align="center">
-  <img src="./primora.svg" alt="Primora" width="120">
+  <img src="./grille.svg" alt="Grille" width="120">
 </p>
 
-<h1 align="center">Primora</h1>
+<h1 align="center">Grille</h1>
 
 <p align="center">
-  Self-hosted backend platform for building products.<br>
-  Auth, Postgres-backed APIs, object storage, and audit logs on your own hardware.
+  Your own backend, where people and agents see only the windows you cut for them.<br>
+  Auth, databases, storage, functions, schedules, telemetry, secrets vault, and signed audit logs on your own hardware.
 </p>
 
 <p align="center">
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="QUICK_START.md">Documentation</a> ·
-  <a href="https://github.com/Dvorinka/Primora/releases">Releases</a> ·
+  <a href="#quick-start">Quick Start</a> |
+  <a href="QUICK_START.md">Quick Start Guide</a> |
+  <a href="ROADMAP.md">Roadmap</a> |
+  <a href="DEPLOYMENT_GUIDE.md">Deployment</a> |
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
@@ -22,51 +23,59 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Dvorinka/Primora" alt="License"></a>
 </p>
 
-## What is Primora?
+## What is Grille?
 
-Primora is a self-hosted backend platform: organizations, projects, auth,
-S3-style object storage, JSON document collections, scoped API keys, and a
-full audit log behind one dashboard. Inspired by the UX of Appwrite and
-Supabase, with no hosted tier - your data stays on your hardware.
+A turning grille is a card with holes laid over ciphertext: only the letters you cut show through. Grille runs your self-hosted backend the same way. Every human member and every API key (`prm_*`) operates through scoped windows (`ingest`, `read`, `write`, `admin`), and every mutation and secret reveal is signed and recorded in the audit log.
+
+There is no managed or hosted tier. Everything runs in one Docker Compose stack on your own hardware.
 
 ## Screenshots
 
-| Overview | Storage | Telemetry |
+| Sign in | Overview | Agents |
 |:-:|:-:|:-:|
-| ![Project overview](docs/screenshots/overview.png) | ![Object storage](docs/screenshots/storage.png) | ![Telemetry and component health](docs/screenshots/telemetry.png) |
+| ![Turning grille sign-in](docs/screenshots/signin.png) | ![Project overview and 24-hour traffic](docs/screenshots/overview.png) | ![Agents and scoped API keys](docs/screenshots/agents.png) |
 
 <details>
 <summary>More screenshots</summary>
 
-| Collections | Automation | Audit log |
+| Vault | Databases | Storage |
 |:-:|:-:|:-:|
-| ![JSON document collections](docs/screenshots/collections.png) | ![Scheduled jobs and live events](docs/screenshots/automation.png) | ![Audit log with export](docs/screenshots/audit.png) |
+| ![Secrets and app logins vault](docs/screenshots/vault.png) | ![Database browser, SQL query, schema graph, and transfer](docs/screenshots/databases.png) | ![Object storage buckets and previews](docs/screenshots/storage.png) |
+
+| Collections | Telemetry | Schedules | Audit |
+|:-:|:-:|:-:|:-:|
+| ![JSON collections with filter and order queries](docs/screenshots/collections.png) | ![Telemetry health, issues, and metrics](docs/screenshots/telemetry.png) | ![Schedules and live events](docs/screenshots/automation.png) | ![Actor-attributed audit log](docs/screenshots/audit.png) |
 
 </details>
 
 ## Features
 
-- **Organizations & projects** - workspaces with scoped org and project roles.
-- **Auth** - email/password plus optional GitHub, Google, Discord, and Microsoft OAuth. JWTs verified by the API against JWKS.
-- **Storage** - S3-style buckets on local disk or any S3-compatible backend (AWS, MinIO, Garage, R2), public or private. With `s3` the API mints presigned upload/download URLs so large objects skip the backend.
-- **Collections** - schema-flexible JSON documents in Postgres JSONB, with filter/order queries.
-- **Functions** - project-scoped JS/TS run by bun/deno — on the host (`exec`) or in ephemeral locked-down containers (`docker` driver) — with per-run logs. Trigger them four ways: manual invoke, cron schedules (`function_id` on a job), inbound hooks (`mode: "function"`), or domain events (`event_pattern` like `document.*`).
-- **Vault** - AES-256-GCM project secrets plus an Argon2id/XChaCha20 local vault in the CLI and desktop app. App logins (username, password, stable app id) live in both, and an agent can read one named value when it needs to sign in.
-- **Automation** - scheduled jobs (a plain-language picker or a cron expression such as `0 3 * * *` / `@every 15m`, including edits), inbound webhooks, telemetry alert rules, and `secret://` refs resolved at delivery.
-- **Realtime** - SSE event stream with a typed client SDK (`@primora/client`) — channel subscriptions, presence counts, and client-published `custom.*` events that fan out to webhooks and functions.
-- **API keys** - `prm_<prefix>_<secret>` credentials, shown once.
-- **Agent setup** - every project can mint a `write`-scoped key and generate a copyable AI-agent prompt that wires telemetry, database tracking, and MCP/CLI access into any repository.
-- **Audit log** - every mutating request recorded, with CSV/JSON export.
-- **Demo mode** - fully client-side seeded workspace via `?demo=true`.
+- **The Line (`Ctrl+K`) and keyboard chords** - deterministic command line at the bottom of every page that shows what it will do before running, refuses destructive delete commands, defaults keys to `read`, and refuses plaintext values in `seal`. Navigate anywhere with `g` then a page letter (e.g. `g d` for Databases, `g v` for Vault).
+- **Agents and scoped keys** - mint `prm_<prefix>_<secret>` credentials across `ingest`, `read`, `write`, and `admin` windows, inspect agent-authored audit changes, and generate ready-to-paste setup prompts for coding agents.
+- **Secrets vault and app logins** - AES-256-GCM project secrets and stable-id app logins, plus an Argon2id/XChaCha20-Poly1305 local vault shared by the CLI and desktop app. Opening a value is audit-logged and auto-seals after 12 seconds.
+- **Organizations, projects, and auth** - workspaces with org/project roles, Better Auth email/password plus optional GitHub, Google, Discord, and Microsoft OAuth (JWT verified against JWKS), instance admin account controls, and in-app instance overrides (signup, mail, rate limits).
+- **Databases (DBX) and transfer** - saved connections backed by `@dbx-app/mcp-server` (Postgres, MySQL, SQLite, Redis, MongoDB, and 90+ drivers) with schema browser, SQL query grid, FK graph, Redis console, and server-side DB-to-DB row transfer.
+- **Object storage** - public and private buckets on local disk or any S3-compatible store (AWS, MinIO, Garage, R2) with inline image/text previews, rename/move/copy, and short-lived SigV4 presigned GET/PUT URLs.
+- **Collections** - schema-flexible JSON documents in Postgres JSONB with PostgREST-style filter and order queries (`status.eq.published`, `views.desc`).
+- **Functions** - project-scoped JS/TS executed by Bun or Deno on the host (`exec`) or in ephemeral locked-down containers (`docker` driver). Trigger manually, from cron schedules, inbound hooks, or matching domain events (`document.*`, `custom.*`, `*`).
+- **Schedules, realtime, and presence** - plain-language cron picker with `secret://NAME` payload resolution, HA PostgreSQL advisory-lock leadership, SSE event stream with online presence counts, and `custom.*` client event publishing.
+- **Connections, webhooks, alerts, and inbound hooks** - Rybbit analytics connectors, HMAC-SHA256 outbound webhooks (`X-Grille-Signature`) with wildcard subscriptions, transition-based telemetry alert rules (`heartbeat_silence`, `error_spike`), deploy markers, and public inbound ingest hooks (`event`, `job`, `function` modes).
+- **Telemetry** - error grouping by fingerprint, logs, heartbeats, metric series (`avg`/`p50`/`p95`/`max`), and live SSE streaming via `POST /api/v1/ingest` and `@grille/client`.
+- **Audit log and email log** - every mutating request and reveal attributed to a person, API key, or system actor, filterable and exportable as CSV or JSON, alongside transactional email delivery logs.
+- **Demo mode** - full client-side seeded workspace via `?demo=true` covering every page and interaction without a backend.
 
 ## Architecture
 
 ```
-Browser ──▶ Nginx ──▶ Frontend (SolidJS + Vite)
-                 ├──▶ Auth service (Better Auth + Hono)
-                 └──▶ API (Go + Gin) ──▶ PostgreSQL
-                                     ──▶ DragonflyDB (Redis-compatible cache)
-                                     ──▶ Local filesystem object storage
+Browser / CLI / MCP --> Nginx --+--> Frontend      SolidJS + Vite + Tailwind v4
+                                +--> Auth          Better Auth + Hono (JWKS)
+                                +--> API           Go + Gin + sqlc + goose
+                                        |
+                                        +--> PostgreSQL   primary datastore + advisory locks
+                                        +--> DragonflyDB  cache + rate limits
+                                        +--> Storage      local disk or S3-compatible
+                                        +--> DBX          persistent stdio subprocess
+                                        +--> Functions    bun / deno (exec or docker)
 ```
 
 ## Quick Start
@@ -77,41 +86,37 @@ Prerequisites: Docker with the Compose plugin.
 curl -fsSL https://raw.githubusercontent.com/Dvorinka/Primora/master/install.sh | bash
 ```
 
-Installs into `./primora`, asks one question — the URL you'll open the app on
-(domain, IP, optional port) — generates secrets, and starts the stack.
-Non-interactive: `PUBLIC_URL=https://primora.example.com bash install.sh`.
-Or from a clone:
+Installs the stack, prompts for your public URL, generates secrets (`JWT_SECRET`, `BETTER_AUTH_SECRET`, `GRILLE_ENCRYPTION_KEY`), and starts Compose. Non-interactive: `PUBLIC_URL=https://grille.example.com bash install.sh`.
+
+From a clone:
 
 ```bash
 git clone https://github.com/Dvorinka/Primora.git && cd Primora
-./scripts/setup.sh          # creates .env, generates secrets, starts the stack
+./scripts/setup.sh
 ```
 
-Then open `http://localhost` - or append `?demo=true` to explore a seeded
-workspace without signing up. For prebuilt images, native development, port
-conflicts, and troubleshooting see [QUICK_START.md](QUICK_START.md).
-
-## Configuration
-
-All configuration lives in `.env` - see `.env.example` for the annotated list
-and [QUICK_START.md](QUICK_START.md#configuration) for the important ones.
+Open `http://localhost`, or append `?demo=true` to explore with seeded demo data. Existing installs from the pre-rename release keep working: legacy `X-Primora-Key`, `X-Primora-Signature`, `PRIMORA_*` environment variables, and `~/.config/primora` config paths remain accepted as compatibility shims.
 
 ## Ecosystem
 
-- **[CLI](apps/cli)** - `primora` for orgs, projects, buckets, objects, keys, jobs, and audit — plus an encrypted local secrets vault (`vault:*`, `secrets:*`, `inject`), the shared project vault (`secrets:* --remote`, `secret://NAME` refs in job payloads), an agent credential broker (`agent`), and compose-stack operator commands (`stack:*`).
-- **[MCP server](apps/mcp)** - exposes `primora_*` tools to MCP clients.
-- **[Desktop](apps/desktop)** - Tauri 2 shell connecting to your deployment, with tray presence and a local Secrets Vault window (drives the CLI's vault).
-- **PWA** - the dashboard is installable on mobile and desktop browsers.
+- **[CLI](apps/cli)** - `grille` for orgs, projects, buckets, objects, documents, keys, schedules, events, local and remote vaults, app logins, the `grille agent` credential broker, and `stack:*` compose operations.
+- **[MCP server](apps/mcp)** - `@grille/mcp` stdio server exposing `grille_*` tools to MCP clients with strict allow-lists.
+- **[Desktop](apps/desktop)** - Tauri 2 shell connecting to your deployment URL with system tray presence, signed auto-updates, and a local Secrets Vault window sharing the CLI vault file.
+- **Client SDK (`packages/client`)** - `@grille/client` for batched telemetry ingest, SSE channel subscriptions, presence counts, and custom event publishing.
+- **PWA** - installable dashboard with offline-aware app shell caching (`/api`, `/auth`, and `/mailpit` stay network-only).
 
 ## Documentation
 
-- [QUICK_START.md](QUICK_START.md) - setup, configuration, troubleshooting
-- [project_backend.md](project_backend.md) / [project_frontend.md](project_frontend.md) - original design specs
-- `apps/backend/openapi/openapi.yaml` - API contract
+- [QUICK_START.md](QUICK_START.md) - setup, configuration, `The Line`, troubleshooting
+- [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) - TLS, SMTP, backups, upgrades, storage, functions trust model
+- [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) - hardened checklist and honest known limits
+- [ROADMAP.md](ROADMAP.md) - shipped history and post-1.0 roadmap
+- [project_backend.md](project_backend.md) / [project_frontend.md](project_frontend.md) - current architecture specs
+- `apps/backend/openapi/openapi.yaml` - canonical API contract
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development workflow and quality checks.
 
 ## Security
 

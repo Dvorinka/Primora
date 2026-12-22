@@ -43,11 +43,14 @@ Internal service addresses (`postgres:5432`, `dragonfly:6379`) never change.
 
 - Append `?demo=true` to the dashboard URL, or
 - set `VITE_DEMO_MODE=true`, or
-- click **launch demo mode** on the login page.
+- click **Look around with demo data** on the sign-in screen.
 
-Demo mode is fully client-side: organizations, projects, members, buckets,
-objects, collections, API keys, and audit events all work and persist for the
-session. A "Demo — exit" pill in the topbar leaves demo mode.
+Demo mode is fully client-side with full API contract parity: organizations, projects, members, buckets, objects, collections, databases, functions, schedules, connections, telemetry, vault secrets/logins, API keys, audit events, and instance settings all work for the session. Click **Leave demo** in the sidebar footer to return to sign-in.
+
+## Navigation and The Line
+
+- **The Line (`Ctrl+K`)** sits at the foot of every page. It accepts plain verbs (`open telemetry`, `key ci-deploy write`, `seal STRIPE_SECRET`, `create bucket avatars public`, `run nightly-rollup`, `find avatars`, `publish custom.ping`, `clear`, `help`), previews its exact plan before running, and refuses destructive delete commands.
+- **Keyboard chords**: press `g` then a page's highlighted letter (for example `g o` Overview, `g d` Databases, `g a` Agents, `g v` Vault, `g u` Audit).
 
 ## Configuration
 
@@ -68,7 +71,7 @@ The important ones:
 | `BACKEND_STORAGE_DRIVER` | `local` (default, `BACKEND_STORAGE_ROOT`) or `s3` — S3-compatible object storage |
 | `S3_ENDPOINT` / `S3_BUCKET` / `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | S3 backend config (with `S3_REGION`, `S3_PREFIX`, `S3_PATH_STYLE`) |
 | `S3_PUBLIC_ENDPOINT` | Client-facing S3 host for presigned URLs when `S3_ENDPOINT` is internal-only |
-| `FUNCTIONS_RUNTIME` / `FUNCTIONS_TIMEOUT_SECONDS` | JS runtime for Functions — `auto` (default, resolves `bun`/`deno` from PATH) or a binary path; 30 s default timeout |
+| `FUNCTIONS_DRIVER` / `FUNCTIONS_RUNTIME` / `FUNCTIONS_TIMEOUT_SECONDS` | Functions driver (`exec` default or `docker` sandbox), runtime binary (`auto` resolves `bun`/`deno`), and per-run timeout (30 s default) |
 | `VITE_DEMO_MODE` | Enable the client-side demo workspace |
 
 ### Instance administration
