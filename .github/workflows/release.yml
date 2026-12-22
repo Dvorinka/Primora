@@ -1,9 +1,10 @@
 name: Release
 
-# Triggered two ways:
-#   1. Semver tags: git tag v0.3.0 && git push --tags (must match package.json).
+# Triggered three ways:
+#   1. Semver tags: git tag v1.0.0 && git push --tags (must match package.json).
 #   2. workflow_run: after the CI workflow succeeds on master, the version in
 #      root package.json is released automatically if no matching tag exists.
+#   3. workflow_dispatch: manual release run against a tag or branch.
 on:
   push:
     tags: ["v*.*.*"]
@@ -11,6 +12,7 @@ on:
     workflows: ["CI"]
     types: [completed]
     branches: [master]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -30,16 +32,18 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_run" ]; then
             if [ "${{ github.event.workflow_run.conclusion }}" != "success" ]; then
-              echo "CI did not succeed — skipping release."
+              echo "CI did not succeed - skipping release."
               echo "needed=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             VERSION="v$(node -p "require('./package.json').version")"
             if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" > /dev/null 2>&1; then
-              echo "$VERSION already released — nothing to do."
+              echo "$VERSION already released - nothing to do."
               echo "needed=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.ref_type }}" != "tag" ]; then
+            VERSION="v$(node -p "require('./package.json').version")"
           else
             VERSION="${{ github.ref_name }}"
           fi
@@ -62,19 +66,25 @@ jobs:
     name: Build + push ${{ matrix.app }} (${{ matrix.platform }})
     needs: verify
     if: needs.verify.outputs.needed == 'true'
-    # Native runners per arch — QEMU emulation SIGILLs on the current
-    # node:20-alpine arm64 layers (uncaught target signal 4) and wedges
-    # the build step indefinitely.
-    runs-on: ${{ matrix.platform == 'arm64' && fromJSON('["ubuntu-24.04-arm"]') || matrix.ro }}
+    runs-on: ${{ matrix.ro }}
     strategy:
       fail-fast: false
       matrix:
-        app: [backend, auth, frontend]
-        platform: [amd64, arm64]
-        ro: [[self-hosted, linux, x64]]
+        include:
+          - { app: backend, platform: amd64, ro: [self-hosted, linux, x64] }
+          - { app: backend, platform: arm64, ro: [self-hosted, linux, arm64] }
+          - { app: auth, platform: amd64, ro: [self-hosted, linux, x64] }
+          - { app: auth, platform: arm64, ro: [self-hosted, linux, arm64] }
+          - { app: frontend, platform: amd64, ro: [self-hosted, linux, x64] }
+          - { app: frontend, platform: arm64, ro: [self-hosted, linux, arm64] }
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
+      - name: Ensure buildx builder
+        run: |
+          if [ "${BUILDX_BUILDER:-}" = "kern" ]; then
+            docker buildx inspect kern >/dev/null 2>&1 || docker buildx create --name kern --driver docker-container
+          fi
       # ghcr.io requires lowercase repo paths; the owner login may be mixed-case.
       - name: Compute lowercase GHCR owner
         run: echo "GHCR_OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
@@ -82,7 +92,7 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          password: ${{ secrets.GHCR_TOKEN || secrets.GITHUB_TOKEN }}
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
@@ -108,12 +118,13 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          password: ${{ secrets.GHCR_TOKEN || secrets.GITHUB_TOKEN }}
       - name: Create multi-arch manifests
         env:
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           set -e
+          unset BUILDX_BUILDER
           for app in backend auth frontend; do
             img="ghcr.io/${GHCR_OWNER}/grille-${app}"
             docker buildx imagetools create \
@@ -156,31 +167,57 @@ jobs:
     needs: verify
     if: needs.verify.outputs.needed == 'true'
     runs-on: ${{ matrix.ro }}
+    env:
+      KERN_JOB_DISK: 16G
+      CARGO_INCREMENTAL: 0
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-22.04, name: linux, ro: [self-hosted, linux, x64] }
-          - { os: macos-latest, name: macos, ro: [self-hosted, macos, x64] }
-          - { os: windows-latest, name: windows, ro: [self-hosted, windows, x64] }
+          - { name: linux, ro: [self-hosted, linux, x64] }
+          - { name: macos, ro: [self-hosted, macos, x64] }
+          - { name: windows, ro: [self-hosted, windows, x64] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - uses: dtolnay/rust-toolchain@stable
       - run: npm ci
       - name: Install Linux webview dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf libfuse2 fuse3
       - name: Build Tauri bundles
+        shell: bash
         # Updater artifacts are minisign-signed; without the key the build
         # still succeeds but emits no .sig files (updater can't verify them).
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: npm run bundle --workspace @grille/desktop
+        run: |
+          set -e
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            home="$(cygpath -u "${USERPROFILE:-$HOME}")"
+            for cand in \
+              "$home"/.rustup/toolchains/*/bin/cargo.exe \
+              "$home/.cargo/bin/cargo.exe" \
+              /c/Windows/System32/config/systemprofile/.rustup/toolchains/*/bin/cargo.exe \
+              /c/Windows/System32/config/systemprofile/.cargo/bin/cargo.exe; do
+              if [ -x "$cand" ] && "$cand" --version >/dev/null 2>&1; then
+                export CARGO="$(cygpath -w "$cand")"
+                export PATH="$(dirname "$cand"):$PATH"
+                break
+              fi
+            done
+            [ -z "${CARGO:-}" ] && { echo "::error::no working cargo found"; exit 1; }
+          fi
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            npm run bundle --workspace @grille/desktop -- --bundles app
+          else
+            npm run bundle --workspace @grille/desktop
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.name }}
@@ -229,7 +266,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # build-push-action uploads "*.dockerbuild" metadata artifacts that
-      # download-artifact cannot extract — match only the real artifacts.
+      # download-artifact cannot extract - match only the real artifacts.
       - uses: actions/download-artifact@v4
         with:
           pattern: "binaries-*"
@@ -244,16 +281,20 @@ jobs:
         with:
           name: npm-tarballs
           path: dist-release
-      # workflow_run runs leave the release untagged — create it so the
+      # workflow_run/workflow_dispatch runs leave the release untagged - create it so the
       # GitHub Release points at a real tag. GITHUB_TOKEN pushes do not
       # re-trigger workflows, so this cannot recurse.
       - name: Tag release
-        if: github.event_name == 'workflow_run'
+        if: github.event_name != 'push'
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag "$VERSION"
-          git push origin "$VERSION"
+          if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" > /dev/null 2>&1; then
+            echo "tag $VERSION already exists"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag "$VERSION"
+            git push origin "$VERSION"
+          fi
       - name: Extract changelog section
         run: |
           awk -v ver="${VERSION#v}" '
@@ -264,7 +305,7 @@ jobs:
           [ -s notes.md ] || echo "Release ${VERSION}" > notes.md
       # Tauri updater manifest: one platform entry per signed updater
       # artifact (AppImage.sig / app.tar.gz.sig / nsis.zip.sig). Missing
-      # sigs mean TAURI_SIGNING_PRIVATE_KEY isn't set — then there is no
+      # sigs mean TAURI_SIGNING_PRIVATE_KEY isn't set - then there is no
       # manifest and no update, which is correct (never ship unsigned).
       - name: Build updater manifest (latest.json)
         run: |
@@ -279,8 +320,6 @@ jobs:
                   plat = "linux-x86_64"
               elif name.endswith(".app.tar.gz"):
                   plat = "darwin-aarch64" if "aarch64" in name else "darwin-x86_64"
-                  if "aarch64" not in name and "x86_64" not in name:
-                      plat = "darwin-aarch64"  # macos-latest is arm64
               elif name.endswith(".nsis.zip"):
                   plat = "windows-x86_64"
               else:
@@ -302,23 +341,27 @@ jobs:
                   json.dump(manifest, f, indent=2)
               print("latest.json:", ", ".join(platforms))
           else:
-              print("no signed updater artifacts — skipping latest.json")
+              print("no signed updater artifacts - skipping latest.json")
           PY
       - name: Create release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        # Desktop artifacts extract to nested dirs (appimage/, deb/, ...) —
+        # Desktop artifacts extract to nested dirs (appimage/, deb/, ...) -
         # a bare glob hands gh a directory and the upload dies mid-flight.
         run: |
           mapfile -t files < <(find dist-release -type f)
           [ ${#files[@]} -gt 0 ] || { echo "no release assets found"; exit 1; }
-          gh release create "$VERSION" --title "$VERSION" --notes-file notes.md "${files[@]}"
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            gh release upload "$VERSION" "${files[@]}" --clobber
+          else
+            gh release create "$VERSION" --title "$VERSION" --notes-file notes.md "${files[@]}"
+          fi
           # The manifest must be fetchable at /releases/latest/download/latest.json
           if [ -f dist-release/latest.json ]; then
             gh release upload "$VERSION" dist-release/latest.json --clobber
           fi
 
-  # Software bill of materials — CycloneDX JSON per published image plus
+  # Software bill of materials - CycloneDX JSON per published image plus
   # one for the source tree (npm + Go modules). Attached to the release
   # next to the binaries; downstream consumers can verify provenance.
   sbom:
@@ -328,7 +371,7 @@ jobs:
     runs-on: [self-hosted, linux, x64]
     permissions:
       packages: read
-      # contents: write — the job uploads SBOM assets onto the release.
+      # contents: write - the job uploads SBOM assets onto the release.
       contents: write
     env:
       VERSION: ${{ needs.verify.outputs.version }}
@@ -341,7 +384,7 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          password: ${{ secrets.GHCR_TOKEN || secrets.GITHUB_TOKEN }}
       # anchore/sbom-action does not create the output directory.
       - run: mkdir -p dist-release
       - uses: anchore/sbom-action@v0
@@ -392,4 +435,4 @@ jobs:
           npm publish --workspace @grille/mcp --access public
       - name: Note skipped publish
         if: env.NPM_TOKEN == ''
-        run: echo "NPM_TOKEN secret not set — tarballs attached to the GitHub release instead."
+        run: echo "NPM_TOKEN secret not set - tarballs attached to the GitHub release instead."

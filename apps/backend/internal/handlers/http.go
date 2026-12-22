@@ -836,7 +836,7 @@ func (h *HTTPHandler) uploadObject(c *gin.Context) {
 		h.handleError(c, err)
 		return
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	result, err := h.Platform.UploadObject(c.Request.Context(), actor, bucketID, strings.TrimPrefix(objectKey, "/"), fileHeader.Header.Get("Content-Type"), file, middleware.RequestIDFromContext(c))
 	if err != nil {
 		h.handleError(c, err)
@@ -882,7 +882,7 @@ func (h *HTTPHandler) downloadObject(c *gin.Context) {
 		h.handleError(c, err)
 		return
 	}
-	defer reader.Close()
+	defer func() { _ = reader.Close() }()
 	c.Header("Content-Type", object.ContentType)
 	c.Header("Content-Length", strconv.FormatInt(object.SizeBytes, 10))
 	c.Header("ETag", object.ChecksumSha256)

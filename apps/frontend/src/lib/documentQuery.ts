@@ -148,9 +148,9 @@ export function queryDocuments(
       const left = textOf(a, key.field);
       const right = textOf(b, key.field);
       if (left === right) continue;
-      // shortcut: nulls sort last; Postgres uses NULLS FIRST on DESC
-      if (left === null) return 1;
-      if (right === null) return -1;
+      // Postgres default: NULLS FIRST on DESC, NULLS LAST on ASC
+      if (left === null) return key.dir === "desc" ? -1 : 1;
+      if (right === null) return key.dir === "desc" ? 1 : -1;
       const cmp = left < right ? -1 : 1;
       return key.dir === "asc" ? cmp : -cmp;
     }

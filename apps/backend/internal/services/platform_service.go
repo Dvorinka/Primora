@@ -1707,7 +1707,7 @@ func (s *PlatformService) CopyObject(ctx context.Context, actor *models.Actor, b
 	if err != nil {
 		return db.CoreBucketObject{}, err
 	}
-	defer sourceFile.Close()
+	defer func() { _ = sourceFile.Close() }()
 	stored, err := s.store.Put(ctx, destinationBucketID.String(), newObjectKey, sourceFile)
 	if err != nil {
 		return db.CoreBucketObject{}, err

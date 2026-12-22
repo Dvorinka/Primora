@@ -675,7 +675,7 @@ func (d *WebhookDispatcher) deliver(ctx context.Context, deliveryID uuid.UUID) {
 			code := int32(resp.StatusCode)
 			statusCode = &code
 			_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<16))
-			resp.Body.Close()
+			_ = resp.Body.Close()
 			if resp.StatusCode >= 200 && resp.StatusCode < 300 {
 				now := time.Now()
 				d.mark(delivery, "delivered", statusCode, "", &now)

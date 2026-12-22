@@ -72,7 +72,7 @@ func (r *execRunner) Run(ctx context.Context, runtime, code string, payload json
 	if err != nil {
 		return FunctionResult{Status: "error", Stderr: err.Error()}
 	}
-	defer os.RemoveAll(dir)
+	defer func() { _ = os.RemoveAll(dir) }()
 	file := filepath.Join(dir, "fn.ts")
 	if err := os.WriteFile(file, []byte(code), 0o600); err != nil {
 		return FunctionResult{Status: "error", Stderr: err.Error()}

@@ -12,7 +12,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer application.Close()
+	defer func() { _ = application.Close() }()
 
 	if err := application.Run(); err != nil {
 		log.Fatal(err)

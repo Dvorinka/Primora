@@ -53,7 +53,7 @@ func RunMigrations(databaseURL, migrationsDir string, logger *slog.Logger) error
 	if err != nil {
 		return fmt.Errorf("open sql db: %w", err)
 	}
-	defer sqlDB.Close()
+	defer func() { _ = sqlDB.Close() }()
 
 	if err := goose.Up(sqlDB, migrationsDir); err != nil {
 		return fmt.Errorf("goose up: %w", err)
@@ -64,7 +64,7 @@ func RunMigrations(databaseURL, migrationsDir string, logger *slog.Logger) error
 
 func RunMigrationsFromPool(pool *pgxpool.Pool, migrationsDir string, logger *slog.Logger) error {
 	sqlDB := stdlib.OpenDBFromPool(pool)
-	defer sqlDB.Close()
+	defer func() { _ = sqlDB.Close() }()
 
 	if err := goose.SetDialect("postgres"); err != nil {
 		return fmt.Errorf("set goose dialect: %w", err)

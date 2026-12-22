@@ -37,13 +37,16 @@ describe("queryDocuments", () => {
   it("filters, orders, and rejects the same grammar the API documents", () => {
     expect(ids("status.eq.published", "")).toEqual(["doc-1"]);
     expect(ids("views.gt.100", "views.asc")).toEqual(["doc-1"]);
+    expect(ids("views.gte.1240", "views.asc")).toEqual(["doc-1"]);
+    expect(ids("views.lte.0", "views.desc")).toEqual(["doc-2"]);
     expect(ids("status.in.draft|published", "title.asc")).toEqual(["doc-2", "doc-1"]);
     expect(ids("title.like.%GUIDE%", "")).toEqual(["doc-2"]);
     expect(ids("meta.city.eq.Prague", "")).toEqual(["doc-1"]);
     expect(ids("status.neq.published", "")).toEqual(["doc-2"]);
     expect(ids("status.is.null", "")).toEqual(["doc-3"]);
     expect(ids("", "")).toEqual(["doc-3", "doc-2", "doc-1"]);
-    expect(ids("", "views.desc")[0]).toBe("doc-1");
+    expect(ids("", "views.desc")).toEqual(["doc-3", "doc-1", "doc-2"]);
+    expect(ids("", "views.asc").at(-1)).toBe("doc-3");
 
     expect(documentQueryError("nope", "")).toMatch(/expected field.op.value/);
     expect(documentQueryError("views.gt.lots", "")).toMatch(/numeric value/);

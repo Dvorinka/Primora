@@ -240,7 +240,7 @@ func (s *PlatformService) TestIntegration(ctx context.Context, actor *models.Act
 		if reqErr != nil {
 			result["error"] = reqErr.Error()
 		} else {
-			defer resp.Body.Close()
+			defer func() { _ = resp.Body.Close() }()
 			result["status_code"] = resp.StatusCode
 			if resp.StatusCode >= 200 && resp.StatusCode < 400 {
 				result["ok"] = true

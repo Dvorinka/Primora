@@ -119,7 +119,7 @@ func TestS3StorePutGetDeleteRoundTrip(t *testing.T) {
 		t.Fatalf("Open: %v", err)
 	}
 	body, _ := io.ReadAll(rc)
-	rc.Close()
+	_ = rc.Close()
 	if string(body) != "hello s3" {
 		t.Fatalf("got %q", body)
 	}

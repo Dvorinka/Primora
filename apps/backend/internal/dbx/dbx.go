@@ -82,7 +82,7 @@ func (d *Client) reset() {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if d.session != nil {
-		d.session.Close()
+		_ = d.session.Close()
 		d.session = nil
 	}
 	if d.cmd != nil && d.cmd.Process != nil {
