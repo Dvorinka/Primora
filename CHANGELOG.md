@@ -18,6 +18,13 @@ All notable changes to Primora. Format follows [Keep a Changelog](https://keepac
 
 - **Command palette lists every page** — Integrations was missing from search. The palette is now built from the same list as the sidebar.
 - **Phone navigation fits** — the bottom bar is Overview, Databases, Storage, Telemetry, and Menu. The other pages stay in the drawer instead of squeezing eight labels onto one row.
+- **Collection search in the console** — Collections can filter and order documents with the same `field.op.value` grammar as the API (`status.eq.published`, `views.desc`). Demo mode applies it locally and only lists the selected collection.
+
+### Fixed
+
+- **Breadcrumb keeps the page name** — narrow screens show the current page instead of squeezing the organization, project, and page down to a letter each. The full path stays in the tooltip on wider screens.
+- **Collection rows fit the screen** — a document with a title, name, or slug shows that, and the row stays inside the page on a phone instead of forcing a sideways scroll.
+- **List tables fit the phone** — storage, members, audit, vault, and the other console lists stack each row so the actions stay on screen. Collection documents keep their own layout.
 
 ## [0.8.5] - 2026-09-28
 
