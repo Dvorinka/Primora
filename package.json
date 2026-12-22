@@ -1,6 +1,6 @@
 {
   "name": "grille",
-  "version": "0.8.5",
+  "version": "1.0.0",
   "private": true,
   "packageManager": "npm@9.2.0",
   "workspaces": [

@@ -1,6 +1,6 @@
 [package]
 name = "grille-desktop"
-version = "0.5.0"
+version = "1.0.0"
 edition = "2021"
 description = "Grille desktop shell — thin client for a self-hosted Grille deployment"
 license = "MIT"

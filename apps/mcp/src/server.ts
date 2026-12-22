@@ -133,7 +133,7 @@ async function apiFetch(path: string): Promise<Response> {
   return res;
 }
 
-const server = new McpServer({ name: "grille", version: "0.4.0" });
+const server = new McpServer({ name: "grille", version: "1.0.0" });
 
 server.registerTool(
   "grille_whoami",

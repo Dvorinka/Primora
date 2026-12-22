@@ -348,7 +348,7 @@ cli
   .action(cmdStackBackup);
 
 cli.help();
-cli.version("0.6.0");
+cli.version("1.0.0");
 cli.example("grille login --url https://grille.example.com");
 cli.example("grille vault init");
 cli.example("grille secrets import .env");

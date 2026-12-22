@@ -1,6 +1,6 @@
 {
   "name": "@grille/desktop",
-  "version": "0.8.5",
+  "version": "1.0.0",
   "private": true,
   "description": "Grille desktop shell — thin Tauri client for a self-hosted deployment",
   "scripts": {

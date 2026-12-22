@@ -2,7 +2,7 @@
 
 All notable changes to Grille (formerly Primora). Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-22
 
 ### Changed
 
