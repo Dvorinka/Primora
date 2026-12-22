@@ -18,9 +18,9 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/robfig/cron/v3"
 
-	db "github.com/tdvorak/primora/apps/backend/internal/database/db"
-	"github.com/tdvorak/primora/apps/backend/internal/models"
-	"github.com/tdvorak/primora/apps/backend/internal/secrets"
+	db "github.com/tdvorak/grille/apps/backend/internal/database/db"
+	"github.com/tdvorak/grille/apps/backend/internal/models"
+	"github.com/tdvorak/grille/apps/backend/internal/secrets"
 )
 
 // WebhookEventJobRun fires on every scheduled-job execution, successful or not.
@@ -43,7 +43,7 @@ type ScheduledJobSummary struct {
 	LastStatus *string         `json:"last_status"`
 	NextRunAt  *time.Time      `json:"next_run_at"`
 	CreatedAt  time.Time       `json:"created_at"`
-	// Secret is populated only when Primora generated it — one chance to see it.
+	// Secret is populated only when Grille generated it — one chance to see it.
 	Secret string `json:"secret,omitempty"`
 }
 
@@ -522,7 +522,7 @@ func (j *JobScheduler) run(ctx context.Context) {
 }
 
 // scan picks up enabled jobs whose next_run_at has passed. Missed occurrences
-// collapse into a single run — Primora fires once, not once per missed tick.
+// collapse into a single run — Grille fires once, not once per missed tick.
 func (j *JobScheduler) scan() {
 	ctx := context.Background()
 	jobs, err := j.repo.ListDueScheduledJobs(ctx, pgtype.Timestamptz{Time: time.Now(), Valid: true})
@@ -645,15 +645,15 @@ func (j *JobScheduler) deliver(ctx context.Context, job db.CoreScheduledJob, run
 		return nil, err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("X-Primora-Event", WebhookEventJobRun)
-	req.Header.Set("X-Primora-Job", job.ID.String())
-	req.Header.Set("X-Primora-Run", run.ID.String())
-	req.Header.Set("X-Primora-Signature", "sha256="+signBody(secret, payload))
+	setDeliveryHeader(req.Header, "Event", WebhookEventJobRun)
+	setDeliveryHeader(req.Header, "Job", job.ID.String())
+	setDeliveryHeader(req.Header, "Run", run.ID.String())
+	setDeliveryHeader(req.Header, "Signature", "sha256="+signBody(secret, payload))
 	resp, err := j.http.Do(req)
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<16))
 	code := int32(resp.StatusCode)
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {

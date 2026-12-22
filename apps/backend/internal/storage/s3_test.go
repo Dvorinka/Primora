@@ -75,13 +75,13 @@ func (f *fakeS3) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 func newTestS3(t *testing.T) (*S3Store, *fakeS3) {
 	t.Helper()
-	fake := newFakeS3("primora-objects")
+	fake := newFakeS3("grille-objects")
 	srv := httptest.NewServer(fake)
 	t.Cleanup(srv.Close)
 	store, err := NewS3Store(S3Config{
 		Endpoint:        srv.URL,
 		Region:          "us-east-1",
-		Bucket:          "primora-objects",
+		Bucket:          "grille-objects",
 		AccessKeyID:     "test-key",
 		SecretAccessKey: "test-secret",
 		PathStyle:       true,
@@ -103,7 +103,7 @@ func TestS3StorePutGetDeleteRoundTrip(t *testing.T) {
 	if res.SizeBytes != 8 {
 		t.Fatalf("size = %d, want 8", res.SizeBytes)
 	}
-	if res.Path != "s3://primora-objects/bucket-a/docs/hello.txt" {
+	if res.Path != "s3://grille-objects/bucket-a/docs/hello.txt" {
 		t.Fatalf("path = %q", res.Path)
 	}
 	// sha256("hello s3")
@@ -119,7 +119,7 @@ func TestS3StorePutGetDeleteRoundTrip(t *testing.T) {
 		t.Fatalf("Open: %v", err)
 	}
 	body, _ := io.ReadAll(rc)
-	rc.Close()
+	_ = rc.Close()
 	if string(body) != "hello s3" {
 		t.Fatalf("got %q", body)
 	}

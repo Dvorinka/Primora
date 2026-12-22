@@ -6,7 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	db "github.com/tdvorak/primora/apps/backend/internal/database/db"
+	db "github.com/tdvorak/grille/apps/backend/internal/database/db"
 )
 
 type organizationMembershipResponse struct {
@@ -64,6 +64,10 @@ type auditLogResponse struct {
 	ResourceID   string         `json:"resource_id"`
 	RequestID    string         `json:"request_id"`
 	Metadata     map[string]any `json:"metadata"`
+	// ActorType is "user", "api_key", or "system" when neither is recorded
+	// (schedulers, or an actor deleted since).
+	ActorType string `json:"actor_type"`
+	ActorName string `json:"actor_name"`
 }
 
 type collectionResponse struct {
@@ -206,7 +210,7 @@ func toObjectResponse(row db.CoreBucketObject) bucketObjectResponse {
 	}
 }
 
-func toAuditLogListResponse(rows []db.CoreAuditLog) []auditLogResponse {
+func toAuditLogListResponse(rows []db.ListAuditLogsForProjectRow) []auditLogResponse {
 	result := make([]auditLogResponse, 0, len(rows))
 	for _, row := range rows {
 		result = append(result, toAuditLogResponse(row))
@@ -214,7 +218,15 @@ func toAuditLogListResponse(rows []db.CoreAuditLog) []auditLogResponse {
 	return result
 }
 
-func toAuditLogResponse(row db.CoreAuditLog) auditLogResponse {
+func toAuditLogResponse(entry db.ListAuditLogsForProjectRow) auditLogResponse {
+	row := entry.CoreAuditLog
+	actorType := "system"
+	switch {
+	case row.ActorApiKeyID.Valid:
+		actorType = "api_key"
+	case row.ActorUserID.Valid:
+		actorType = "user"
+	}
 	metadata := map[string]any{}
 	_ = json.Unmarshal(row.Metadata, &metadata)
 	createdAt := time.Time{}
@@ -229,6 +241,8 @@ func toAuditLogResponse(row db.CoreAuditLog) auditLogResponse {
 		ResourceID:   row.ResourceID,
 		RequestID:    row.RequestID,
 		Metadata:     metadata,
+		ActorType:    actorType,
+		ActorName:    entry.ActorName,
 	}
 }
 

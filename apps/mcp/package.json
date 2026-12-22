@@ -1,13 +1,13 @@
 {
-  "name": "@primora/mcp",
-  "version": "0.5.0",
+  "name": "@grille/mcp",
+  "version": "1.0.0",
   "publishConfig": {
     "access": "public"
   },
-  "description": "Primora MCP server — operate projects, storage, keys and audit from any MCP client",
+  "description": "Grille MCP server — operate projects, storage, keys and audit from any MCP client",
   "type": "module",
   "bin": {
-    "primora-mcp": "dist/server.js"
+    "grille-mcp": "dist/server.js"
   },
   "files": [
     "dist"
@@ -22,7 +22,7 @@
     "zod": "^4.1.5"
   },
   "devDependencies": {
-    "@primora/api-client": "0.5.0",
+    "@grille/api-client": "0.5.0",
     "@types/node": "^24.0.0",
     "esbuild": "^0.27.4",
     "typescript": "^5.9.2"

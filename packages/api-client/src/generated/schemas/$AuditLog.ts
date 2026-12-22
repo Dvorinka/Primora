@@ -38,5 +38,14 @@ export const $AuditLog = {
             },
             isRequired: true,
         },
+        actor_type: {
+            type: 'Enum',
+            isRequired: true,
+        },
+        actor_name: {
+            type: 'string',
+            description: `Name of the person or API key. Empty for system.`,
+            isRequired: true,
+        },
     },
 } as const;

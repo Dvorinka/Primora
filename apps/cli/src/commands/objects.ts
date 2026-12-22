@@ -2,7 +2,7 @@ import { statSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { basename } from "node:path";
 
-import { PresignObjectRequest, StorageService } from "@primora/api-client";
+import { PresignObjectRequest, StorageService } from "@grille/api-client";
 
 import { loadConfig } from "../config.js";
 import {

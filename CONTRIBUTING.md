@@ -51,8 +51,8 @@ apps/
   backend/     Go + Gin API, sqlc, migrations, object storage
   auth/        Better Auth on Hono (sessions, JWT, OAuth, mail)
   frontend/    SolidJS + Tailwind dashboard
-  cli/         `primora` CLI - login, context, projects, buckets, objects, keys, audit
-  mcp/         `@primora/mcp` - MCP stdio server exposing `primora_*` tools
+  cli/         `grille` CLI - login, context, projects, buckets, objects, keys, audit
+  mcp/         `@grille/mcp` - MCP stdio server exposing `grille_*` tools
   desktop/     Tauri 2 shell - connects to a deployment URL, tray presence
 packages/
   api-client/  OpenAPI-generated TypeScript client (do not hand-edit)

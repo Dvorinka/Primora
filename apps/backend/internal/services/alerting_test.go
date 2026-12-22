@@ -10,7 +10,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	db "github.com/tdvorak/primora/apps/backend/internal/database/db"
+	db "github.com/tdvorak/grille/apps/backend/internal/database/db"
 )
 
 type stubAlertQueries struct {

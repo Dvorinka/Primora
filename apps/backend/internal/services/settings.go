@@ -14,9 +14,9 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	db "github.com/tdvorak/primora/apps/backend/internal/database/db"
-	"github.com/tdvorak/primora/apps/backend/internal/repositories"
-	"github.com/tdvorak/primora/apps/backend/internal/secrets"
+	db "github.com/tdvorak/grille/apps/backend/internal/database/db"
+	"github.com/tdvorak/grille/apps/backend/internal/repositories"
+	"github.com/tdvorak/grille/apps/backend/internal/secrets"
 )
 
 // SettingSpec describes a settable instance key: value type, the env var used
@@ -33,7 +33,7 @@ type SettingSpec struct {
 // defaults — an app value wins when present.
 var SettingSpecs = map[string]SettingSpec{
 	"auth.signup_enabled":         {Key: "auth.signup_enabled", Type: "bool", EnvKey: "SIGNUP_ENABLED", Default: "false"},
-	"mail.from":                   {Key: "mail.from", Type: "string", EnvKey: "MAIL_FROM", Default: "Primora <no-reply@primora.local>"},
+	"mail.from":                   {Key: "mail.from", Type: "string", EnvKey: "MAIL_FROM", Default: "Grille <no-reply@grille.local>"},
 	"mail.resend_api_key":         {Key: "mail.resend_api_key", Type: "string", Secret: true, EnvKey: "RESEND_API_KEY"},
 	"mail.smtp_host":              {Key: "mail.smtp_host", Type: "string", EnvKey: "SMTP_HOST"},
 	"mail.smtp_port":              {Key: "mail.smtp_port", Type: "int", EnvKey: "SMTP_PORT", Default: "1025"},

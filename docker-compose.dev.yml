@@ -22,7 +22,7 @@ services:
 
   nginx:
     volumes:
-      - ./infra/nginx/mailpit.conf:/etc/nginx/primora-extra/mailpit.conf:ro
+      - ./infra/nginx/mailpit.conf:/etc/nginx/grille-extra/mailpit.conf:ro
     depends_on:
       mailpit:
         condition: service_started

@@ -8,7 +8,7 @@ import (
 
 	"github.com/resend/resend-go/v2"
 
-	"github.com/tdvorak/primora/apps/backend/internal/config"
+	"github.com/tdvorak/grille/apps/backend/internal/config"
 )
 
 // Mailer is transport-only: Resend when configured, plain SMTP otherwise.
@@ -32,9 +32,9 @@ type mailTemplate func(data map[string]string) (subject string, body string)
 
 var mailTemplates = map[string]mailTemplate{
 	"invitation": func(d map[string]string) (string, string) {
-		subject := fmt.Sprintf("You were invited to %s on Primora", d["organization"])
+		subject := fmt.Sprintf("You were invited to %s on Grille", d["organization"])
 		body := fmt.Sprintf(
-			"You have been invited to Primora.\n\nOpen this link to accept the invitation:\n%s\n\nThis link expires in 72 hours.\n",
+			"You have been invited to Grille.\n\nOpen this link to accept the invitation:\n%s\n\nThis link expires in 72 hours.\n",
 			d["invite_url"],
 		)
 		return subject, body

@@ -1,4 +1,4 @@
-import { CreateBucketRequest, StorageService } from "@primora/api-client";
+import { CreateBucketRequest, StorageService } from "@grille/api-client";
 
 import { loadConfig } from "../config.js";
 import { configureClient, requireAuth, requireProject, resolveBucketId } from "../http.js";

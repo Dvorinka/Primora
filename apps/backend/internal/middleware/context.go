@@ -19,11 +19,11 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/tdvorak/primora/apps/backend/internal/auth"
-	db "github.com/tdvorak/primora/apps/backend/internal/database/db"
-	"github.com/tdvorak/primora/apps/backend/internal/models"
-	"github.com/tdvorak/primora/apps/backend/internal/repositories"
-	apperrors "github.com/tdvorak/primora/apps/backend/internal/response"
+	"github.com/tdvorak/grille/apps/backend/internal/auth"
+	db "github.com/tdvorak/grille/apps/backend/internal/database/db"
+	"github.com/tdvorak/grille/apps/backend/internal/models"
+	"github.com/tdvorak/grille/apps/backend/internal/repositories"
+	apperrors "github.com/tdvorak/grille/apps/backend/internal/response"
 )
 
 const (
@@ -88,6 +88,9 @@ func (m AuthMiddleware) ResolveActor() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		apiKey := strings.TrimSpace(c.GetHeader("X-API-Key"))
 		if apiKey == "" {
+			apiKey = strings.TrimSpace(c.GetHeader("X-Grille-Key"))
+		}
+		if apiKey == "" { // clients built before the rename
 			apiKey = strings.TrimSpace(c.GetHeader("X-Primora-Key"))
 		}
 		authz := strings.TrimSpace(c.GetHeader("Authorization"))

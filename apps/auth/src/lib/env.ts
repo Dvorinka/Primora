@@ -1,3 +1,4 @@
+import "./legacy-env.js";
 import { z } from "zod";
 
 const envSchema = z.object({
@@ -20,12 +21,12 @@ const envSchema = z.object({
   SMTP_PASSWORD: z.string().optional(),
   // Managed tier flag — OAuth providers only activate when this is "true".
   // Self-hosted instances are email/password only.
-  PRIMORA_MANAGED: z.string().optional(),
+  GRILLE_MANAGED: z.string().optional(),
   // Bootstrap override for public sign-up. Without it (or an in-app setting),
   // sign-up is closed once the first user exists.
   SIGNUP_ENABLED: z.string().optional(),
   // Decrypts secret instance settings written by the backend (mail keys etc.).
-  PRIMORA_ENCRYPTION_KEY: z.string().optional(),
+  GRILLE_ENCRYPTION_KEY: z.string().optional(),
   SMTP_SECURE: z.string().optional(),
   GITHUB_CLIENT_ID: z.string().optional(),
   GITHUB_CLIENT_SECRET: z.string().optional(),
@@ -53,7 +54,7 @@ export const env = {
   JWT_TTL_SECONDS: Number(parsed.data.JWT_TTL_SECONDS),
   SMTP_PORT: Number(parsed.data.SMTP_PORT),
   AUTH_BASE_URL: parsed.data.AUTH_BASE_URL ?? parsed.data.BETTER_AUTH_URL,
-  PRIMORA_MANAGED: parsed.data.PRIMORA_MANAGED === "true",
+  GRILLE_MANAGED: parsed.data.GRILLE_MANAGED === "true",
   SIGNUP_ENABLED: parsed.data.SIGNUP_ENABLED === "true",
   SMTP_SECURE: parsed.data.SMTP_SECURE === "true",
 };

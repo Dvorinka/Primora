@@ -13,8 +13,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	db "github.com/tdvorak/primora/apps/backend/internal/database/db"
-	"github.com/tdvorak/primora/apps/backend/internal/models"
+	db "github.com/tdvorak/grille/apps/backend/internal/database/db"
+	"github.com/tdvorak/grille/apps/backend/internal/models"
 )
 
 // Alert rules detect conditions in telemetry (component heartbeat silence,

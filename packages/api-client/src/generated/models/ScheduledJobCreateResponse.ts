@@ -5,7 +5,7 @@
 import type { ScheduledJob } from './ScheduledJob';
 export type ScheduledJobCreateResponse = (ScheduledJob & {
     /**
-     * Plaintext secret — present only when Primora generated it. Store it; it cannot be recovered.
+     * Plaintext secret — present only when Grille generated it. Store it; it cannot be recovered.
      */
     secret?: string;
 });

@@ -7,9 +7,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	apperrors "github.com/tdvorak/primora/apps/backend/internal/response"
-	"github.com/tdvorak/primora/apps/backend/internal/middleware"
-	"github.com/tdvorak/primora/apps/backend/internal/services"
+	apperrors "github.com/tdvorak/grille/apps/backend/internal/response"
+	"github.com/tdvorak/grille/apps/backend/internal/middleware"
+	"github.com/tdvorak/grille/apps/backend/internal/services"
 )
 
 func (h *HTTPHandler) listFunctions(c *gin.Context) {

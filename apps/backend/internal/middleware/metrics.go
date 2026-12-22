@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/tdvorak/primora/apps/backend/internal/observability"
+	"github.com/tdvorak/grille/apps/backend/internal/observability"
 )
 
 func Metrics(metrics *observability.Metrics) gin.HandlerFunc {

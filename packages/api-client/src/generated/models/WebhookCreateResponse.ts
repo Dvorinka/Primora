@@ -5,7 +5,7 @@
 import type { Webhook } from './Webhook';
 export type WebhookCreateResponse = (Webhook & {
     /**
-     * Plaintext secret — present only when Primora generated it. Store it; it cannot be recovered.
+     * Plaintext secret — present only when Grille generated it. Store it; it cannot be recovered.
      */
     secret?: string;
 });

@@ -1,8 +1,8 @@
-import { OrganizationsService, PlatformService } from "@primora/api-client";
+import { OrganizationsService, PlatformService } from "@grille/api-client";
 
 import { loadConfig } from "../config.js";
 import { configureClient, requireAuth } from "../http.js";
-import { isJson, printJson, printTable, success } from "../out.js";
+import { confirmOrAbort, isJson, printJson, printTable, success } from "../out.js";
 
 export async function cmdOrgsList(options: { json?: boolean }): Promise<void> {
   const cfg = loadConfig();

@@ -1,8 +1,8 @@
-import { ProjectsService } from "@primora/api-client";
+import { PlatformService, ProjectsService } from "@grille/api-client";
 
 import { loadConfig } from "../config.js";
 import { configureClient, requireAuth, requireOrg } from "../http.js";
-import { isJson, printJson, printTable, success } from "../out.js";
+import { confirmOrAbort, isJson, printJson, printTable, success } from "../out.js";
 
 interface ListOptions {
   org?: string;

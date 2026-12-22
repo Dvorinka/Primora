@@ -11,7 +11,7 @@ plan after triage.
 
 ## Scope notes
 
-Primora is self-hosted software. Misconfiguration of your own deployment
+Grille is self-hosted software. Misconfiguration of your own deployment
 (weak secrets, missing TLS, exposed ports) is a deployment concern, not a
 project vulnerability — but hardening suggestions are welcome as normal
 issues.

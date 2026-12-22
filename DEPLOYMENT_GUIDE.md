@@ -1,6 +1,6 @@
-# Primora Deployment Guide
+# Grille Deployment Guide
 
-Primora ships as a Docker Compose stack: nginx (edge), frontend (static SPA),
+Grille ships as a Docker Compose stack: nginx (edge), frontend (static SPA),
 auth (Better Auth / Hono), backend (Go API), postgres, and dragonfly
 (Redis-compatible cache). The base `docker-compose.yml` is the production
 surface — dev-only services like Mailpit live in `docker-compose.dev.yml`.
@@ -14,7 +14,7 @@ surface — dev-only services like Mailpit live in `docker-compose.dev.yml`.
 ## Quick start
 
 ```bash
-git clone <repo> && cd Primora
+git clone <repo> && cd Grille
 ./scripts/setup.sh            # writes .env with generated secrets
 docker compose up -d          # production surface only
 ```
@@ -26,7 +26,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
 ```
 
 `setup.sh` generates `JWT_SECRET`, `BETTER_AUTH_SECRET`, and
-`PRIMORA_ENCRYPTION_KEY`. Do not reuse the example values anywhere public.
+`GRILLE_ENCRYPTION_KEY`. Do not reuse the example values anywhere public.
 
 ## Environment reference
 
@@ -37,7 +37,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
 | `DRAGONFLY_URL` | backend → cache DSN | yes |
 | `JWT_SECRET` | signs API JWTs (`JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_TTL_SECONDS` tune tokens) | yes |
 | `BETTER_AUTH_SECRET` | auth session/signing secret | yes |
-| `PRIMORA_ENCRYPTION_KEY` | AES-256 key (64 hex chars) for project secrets (Vault page, `secret://` job refs), integration credentials + webhook secrets at rest | production |
+| `GRILLE_ENCRYPTION_KEY` | AES-256 key (64 hex chars) for project secrets (Vault page, `secret://` job refs), integration credentials + webhook secrets at rest | production |
 | `AUTH_BASE_URL` / `BETTER_AUTH_URL` | public auth URL (`https://host/auth`) | yes |
 | `AUTH_INTERNAL_BASE_URL` | backend → auth internal URL (`http://auth:3001`) | yes |
 | `VITE_APP_URL` / `VITE_AUTH_BASE_URL` / `VITE_API_BASE_URL` | frontend public URLs — informational only; the shipped image resolves API/auth URLs same-origin at runtime, so no rebuild is needed when the host changes | yes |
@@ -58,14 +58,14 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
 
 ## TLS
 
-Primora does not terminate TLS itself — put a reverse proxy in front of
+Grille does not terminate TLS itself — put a reverse proxy in front of
 nginx's port 80. The nginx config sets `X-Forwarded-*`-aware headers; pass
 them through.
 
 **Caddy** (`Caddyfile`):
 
 ```
-primora.example.com {
+grille.example.com {
     reverse_proxy localhost:80
 }
 ```
@@ -75,9 +75,9 @@ primora.example.com {
 ```yaml
 labels:
   - traefik.enable=true
-  - traefik.http.routers.primora.rule=Host(`primora.example.com`)
-  - traefik.http.routers.primora.entrypoints=websecure
-  - traefik.http.routers.primora.tls.certresolver=letsencrypt
+  - traefik.http.routers.grille.rule=Host(`grille.example.com`)
+  - traefik.http.routers.grille.entrypoints=websecure
+  - traefik.http.routers.grille.tls.certresolver=letsencrypt
 ```
 
 Once TLS is live, update `VITE_APP_URL`, `VITE_AUTH_BASE_URL`,
@@ -103,22 +103,22 @@ users.**
 and a tar of the `backend_storage` volume:
 
 ```bash
-./scripts/backup.sh            # → backups/primora-<stamp>.tar.gz
+./scripts/backup.sh            # → backups/grille-<stamp>.tar.gz
 ```
 
 Restore (destructive — stops writes):
 
 ```bash
 docker compose stop backend auth
-./scripts/restore.sh backups/primora-<stamp>.tar.gz
+./scripts/restore.sh backups/grille-<stamp>.tar.gz
 docker compose up -d
 ```
 
 Cron example (nightly, keep 14):
 
 ```cron
-17 3 * * * cd /opt/primora && ./scripts/backup.sh && \
-  ls -1t backups/primora-*.tar.gz | tail -n +15 | xargs -r rm
+17 3 * * * cd /opt/grille && ./scripts/backup.sh && \
+  ls -1t backups/grille-*.tar.gz | tail -n +15 | xargs -r rm
 ```
 
 systemd timer example is in `PRODUCTION_READINESS.md`.

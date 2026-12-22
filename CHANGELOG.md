@@ -1,8 +1,31 @@
 # Changelog
 
-All notable changes to Primora. Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
+All notable changes to Grille (formerly Primora). Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-22
+
+### Changed
+
+- **Rebranded Primora to Grille.** New bottle-green and lamp-brass Cardan turning-grille identity, mark (`grille.svg`), PWA/desktop icon suite (PNG, ICO, ICNS), restyled Tauri desktop shell, and completely rebuilt `landing/index.html` with self-hosted Martian Mono and Schibsted Grotesk variable fonts, interactive 8x8 Fleissner grille, and interactive Line preview.
+- **Complete frontend overhaul.** Replaced the monolithic `App.tsx` and legacy `components/` + `pages/` directories with 15 modular feature views (`src/features/*`), cipher primitives (`src/cipher/*`), shared UI primitives (`src/ui/*`), light and dark themes, hash routing (`#telemetry`), and `g+<letter>` keyboard chords.
+- **Documentation and architecture refresh.** Rewrote `README.md`, `ROADMAP.md`, `project_backend.md`, `project_frontend.md`, `.impeccable.md`, `PRODUCTION_READINESS.md`, and `QUICK_START.md` for Grille; removed obsolete legacy frontend markdown guides and stripped emojis from `scripts/verify-production-ready.sh`.
+
+### Added
+
+- **The Line (`Ctrl+K`)** deterministic command bar at the foot of every page: previews plans before executing, defaults keys to `read`, refuses plaintext values in `seal`, rejects destructive delete commands, supports `publish custom.*` and `clear`, and keeps command help toggleable after prior commands.
+- **Agents and Windows view** visualizing the exact four scope windows (`ingest`, `read`, `write`, `admin`) opened by each key, alongside recent agent-authored audit changes and one-click agent setup prompts.
+- **Previously backend-only controls surfaced in the console**: DB-to-DB row transfer tab in Databases, S3 presigned GET/PUT URL generation in Storage, realtime presence count and custom event publishing in Schedules, and actor-type filtering (`All` / `People` / `Agents`) in Audit.
+- **Full demo-mode parity** across all 15 views and OpenAPI service contracts (`?demo=true`), plus expanded unit test coverage for the turning grille, cipher decipher frames, `readLine`, `parseEnv`, `auditSentence`/`traffic`, and `needs`.
+- **Schedules in plain language.** Every N minutes/hours, hourly, daily, weekdays, or weekly picker alongside cron expressions, plus schedule editing.
+- **App logins and agent reads** in both local and project vaults (`grille logins`, `grille_logins_*`, `grille_secrets_get`, `grille_vault_get`).
+
+### Fixed
+
+- **Backwards compatibility preserved across rename.** Existing `X-Primora-Key`, `X-Primora-Signature`, `PRIMORA_*` env vars, `~/.config/primora` config paths, `dev.tdvorak.primora` desktop identifier, and `Dvorinka/Primora` repository URLs remain supported.
+- **Desktop menu button visibility** fixed so `.rail-toggle` stays hidden above `900px`.
+- **Schedule target URL wrapping and `deploy.marker` audit phrasing** cleaned up for scannability.
+- **Object preview blob URLs** are now revoked via `onCleanup` on selection change or unmount.
+- **Demo schedules redraw after a change** and collection filtering works cleanly in demo mode.
 
 ## [0.8.5] - 2026-09-28
 

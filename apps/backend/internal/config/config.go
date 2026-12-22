@@ -59,11 +59,12 @@ type Config struct {
 }
 
 // devEncryptionKey is the built-in credential key for local development only.
-// Set PRIMORA_ENCRYPTION_KEY in any real deployment — credentials written with
+// Set GRILLE_ENCRYPTION_KEY in any real deployment — credentials written with
 // this key are readable by anyone with database access.
 const devEncryptionKey = "3031323334353637383961626364656630313233343536373839616263646566"
 
 func Load() (Config, error) {
+	adoptLegacyEnv()
 	cfg := Config{
 		Env:                   getenv("NODE_ENV", "development"),
 		ServerPort:            getenv("BACKEND_PORT", "8080"),
@@ -75,15 +76,15 @@ func Load() (Config, error) {
 		PublicURL:             getenv("VITE_APP_URL", "http://localhost"),
 		UserRateLimitPerMin:   240,
 		APIKeyRateLimitPerMin: 600,
-		JWTIssuer:             getenv("JWT_ISSUER", "primora-auth"),
-		JWTAudience:           getenv("JWT_AUDIENCE", "primora-api"),
+		JWTIssuer:             getenv("JWT_ISSUER", "grille-auth"),
+		JWTAudience:           getenv("JWT_AUDIENCE", "grille-api"),
 		JWTSecret:             os.Getenv("JWT_SECRET"),
-		MailFrom:              getenv("MAIL_FROM", "Primora <no-reply@primora.local>"),
+		MailFrom:              getenv("MAIL_FROM", "Grille <no-reply@grille.local>"),
 		ResendAPIKey:          os.Getenv("RESEND_API_KEY"),
 		SMTPHost:              getenv("SMTP_HOST", "localhost"),
 		SMTPUser:              os.Getenv("SMTP_USER"),
 		SMTPPassword:          os.Getenv("SMTP_PASSWORD"),
-		EncryptionKey:         os.Getenv("PRIMORA_ENCRYPTION_KEY"),
+		EncryptionKey:         os.Getenv("GRILLE_ENCRYPTION_KEY"),
 		StorageDriver:         getenv("BACKEND_STORAGE_DRIVER", "local"),
 		S3Endpoint:            os.Getenv("S3_ENDPOINT"),
 		S3Region:              getenv("S3_REGION", "us-east-1"),
@@ -178,7 +179,7 @@ func Load() (Config, error) {
 	}
 	if cfg.EncryptionKey == "" {
 		if cfg.Env == "production" {
-			missing = append(missing, "PRIMORA_ENCRYPTION_KEY")
+			missing = append(missing, "GRILLE_ENCRYPTION_KEY")
 		} else {
 			cfg.EncryptionKey = devEncryptionKey
 		}

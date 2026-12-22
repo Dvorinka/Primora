@@ -1,0 +1,41 @@
+name: hexu-scan
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hexu-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hexu-scan:
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Run HEXU CI scan
+        uses: Dvorinka/hexu@b76b2a37ad61e76ff9232a5a71ab6f8e6d803280 # v1.0.3
+        with:
+          fail-on: critical
+          upload: ${{ secrets.HEXU_TOKEN != '' }}
+          url: https://hexu.tdvorak.dev
+          token: ${{ secrets.HEXU_TOKEN }}
+          sarif: .cache/hexu.sarif
+          sbom: .cache/hexu.cdx.json
+      - name: Upload HEXU scan artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: hexu-scan
+          if-no-files-found: ignore
+          path: |
+            .cache/hexu.sarif
+            .cache/hexu.cdx.json

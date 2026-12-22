@@ -13,8 +13,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	db "github.com/tdvorak/primora/apps/backend/internal/database/db"
-	"github.com/tdvorak/primora/apps/backend/internal/models"
+	db "github.com/tdvorak/grille/apps/backend/internal/database/db"
+	"github.com/tdvorak/grille/apps/backend/internal/models"
 )
 
 // IntegrationCredentials is the secret payload stored AES-256-GCM encrypted in
@@ -240,7 +240,7 @@ func (s *PlatformService) TestIntegration(ctx context.Context, actor *models.Act
 		if reqErr != nil {
 			result["error"] = reqErr.Error()
 		} else {
-			defer resp.Body.Close()
+			defer func() { _ = resp.Body.Close() }()
 			result["status_code"] = resp.StatusCode
 			if resp.StatusCode >= 200 && resp.StatusCode < 400 {
 				result["ok"] = true

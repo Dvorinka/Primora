@@ -19,6 +19,12 @@ import {
 import { cmdOrgsCreate, cmdOrgsList, cmdOrgsRemove } from "./commands/orgs.js";
 import { cmdProjectsCreate, cmdProjectsList, cmdProjectsRemove } from "./commands/projects.js";
 import {
+  cmdLoginsGet,
+  cmdLoginsList,
+  cmdLoginsRemove,
+  cmdLoginsSet,
+} from "./commands/logins.js";
+import {
   cmdSecretsGet,
   cmdSecretsImport,
   cmdSecretsList,
@@ -42,16 +48,16 @@ import {
 } from "./commands/vault.js";
 import { fail } from "./out.js";
 
-const cli = cac("primora");
+const cli = cac("grille");
 
 cli.option("--json", "Output raw JSON");
 
 cli
   .command("login", "Sign in or store credentials")
-  .option("--url <url>", "Primora base URL (default http://localhost)")
+  .option("--url <url>", "Grille base URL (default http://localhost)")
   .option("--email <email>", "Account email")
   .option("--password <password>", "Account password")
-  .option("--api-key <key>", "Store a prm_ API key instead of a session")
+  .option("--api-key <key>", "Store a grl_ API key instead of a session")
   .option("--json", "Machine-readable output")
   .action(cmdLogin);
 
@@ -66,7 +72,7 @@ cli
 
 cli.command("context", "Show the current context").action(cmdContext);
 
-cli.command("orgs:list", "List organizations (`primora orgs list`)").action(cmdOrgsList);
+cli.command("orgs:list", "List organizations (`grille orgs list`)").action(cmdOrgsList);
 cli
   .command("orgs:create <name>", "Create an organization")
   .option("--slug <slug>", "URL-safe slug (derived from name if omitted)")
@@ -207,7 +213,7 @@ cli
   .action(cmdAuditList);
 
 // Local vault — secrets on this machine, not on the server. Password source:
-// live session → PRIMORA_VAULT_PASSWORD → --password-file → hidden prompt.
+// live session → GRILLE_VAULT_PASSWORD → --password-file → hidden prompt.
 cli
   .command("vault:init", "Create the local secrets vault")
   .option("--password-file <path>", "Read the vault password from a file")
@@ -261,9 +267,39 @@ cli
   .action(cmdSecretsImport);
 
 cli
+  .command("logins:set <app>", "Store a username and password for an app")
+  .option("--username <user>", "Account username")
+  .option("--password <password>", "Account password (otherwise prompted or read from stdin)")
+  .option("--origin <url>", "Current URL of the app — not its identity")
+  .option("--notes <text>", "Free-text notes")
+  .option("--remote", "Target the project vault on the server instead of the local vault")
+  .option("--project <id>", "Project override (with --remote)")
+  .option("--password-file <path>", "Read the vault password from a file")
+  .action(cmdLoginsSet);
+cli
+  .command("logins:get [app]", "Print one login (username, password, origin)")
+  .option("--remote", "Reveal from the project vault on the server (audit-logged)")
+  .option("--project <id>", "Project override (with --remote)")
+  .option("--password-file <path>", "Read the vault password from a file")
+  .action(cmdLoginsGet);
+cli
+  .command("logins:list", "List logins (app, username, origin — never the password)")
+  .option("--remote", "List project logins on the server")
+  .option("--project <id>", "Project override (with --remote)")
+  .option("--password-file <path>", "Read the vault password from a file")
+  .action(cmdLoginsList);
+cli
+  .command("logins:rm [app]", "Delete a login")
+  .option("--remote", "Delete from the project vault on the server")
+  .option("--project <id>", "Project override (with --remote)")
+  .option("--password-file <path>", "Read the vault password from a file")
+  .option("--yes", "Skip the confirmation prompt")
+  .action(cmdLoginsRemove);
+
+cli
   .command("inject", "Run a command with vault secrets in its environment")
   .option("--all", "Inject every vault secret (default when no --env-file)")
-  .option("--env-file <path>", "env template; primora://NAME values resolve from the vault")
+  .option("--env-file <path>", "env template; grille://NAME values resolve from the vault")
   .option("--password-file <path>", "Read the vault password from a file")
   .action(cmdInject);
 
@@ -312,17 +348,18 @@ cli
   .action(cmdStackBackup);
 
 cli.help();
-cli.version("0.6.0");
-cli.example("primora login --url https://primora.example.com");
-cli.example("primora vault init");
-cli.example("primora secrets import .env");
-cli.example("primora secrets list --remote");
-cli.example("primora inject --env-file .env -- npm run dev");
-cli.example("primora agent --anthropic CLAUDE_KEY -- claude");
+cli.version("1.0.0");
+cli.example("grille login --url https://grille.example.com");
+cli.example("grille vault init");
+cli.example("grille secrets import .env");
+cli.example("grille secrets list --remote");
+cli.example("grille logins set my-app --username ada --remote");
+cli.example("grille inject --env-file .env -- npm run dev");
+cli.example("grille agent --anthropic CLAUDE_KEY -- claude");
 
 // cac only matches the first positional token, so "orgs list" cannot be a
 // command name. Fold "group verb" pairs into "group:verb" before parsing —
-// `primora orgs list` and `primora orgs:list` both work.
+// `grille orgs list` and `grille orgs:list` both work.
 const GROUPS = new Set([
   "orgs",
   "projects",
@@ -334,6 +371,7 @@ const GROUPS = new Set([
   "audit",
   "vault",
   "secrets",
+  "logins",
   "stack",
 ]);
 const argv = process.argv.slice(2);
@@ -343,6 +381,8 @@ if (GROUPS.has(argv[0]) && argv[1] && !argv[1].startsWith("-")) {
   argv[0] = "vault:status";
 } else if (argv[0] === "secrets" && !argv[1]) {
   argv[0] = "secrets:list";
+} else if (argv[0] === "logins" && !argv[1]) {
+  argv[0] = "logins:list";
 }
 
 // mri coerces numeric-looking option values ("007" → 7, "" → 0), which
@@ -382,7 +422,7 @@ cli.addEventListener("command:*", () => {
     : [];
   process.stderr.write(`error: unknown command "${arg.replace(":", " ")}"\n`);
   if (verbs.length) process.stderr.write(`  ${group} verbs: ${verbs.join(", ")}\n`);
-  process.stderr.write("  run `primora --help` for usage\n");
+  process.stderr.write("  run `grille --help` for usage\n");
   process.exit(1);
 });
 

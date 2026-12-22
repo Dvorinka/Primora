@@ -26,7 +26,7 @@ export const $CreateScheduledJobRequest = {
         },
         secret: {
             type: 'string',
-            description: `HMAC key for X-Primora-Signature. Generated when omitted.`,
+            description: `HMAC key for X-Grille-Signature. Generated when omitted.`,
         },
         payload: {
             type: 'dictionary',

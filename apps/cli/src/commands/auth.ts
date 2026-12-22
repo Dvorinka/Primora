@@ -1,5 +1,5 @@
 import * as p from "@clack/prompts";
-import { PlatformService } from "@primora/api-client";
+import { PlatformService } from "@grille/api-client";
 
 import { loadConfig, saveConfig, configFilePath } from "../config.js";
 import { configureClient, CliError } from "../http.js";
@@ -22,11 +22,11 @@ export async function cmdLogin(options: LoginOptions): Promise<void> {
   const cfg = loadConfig();
   const interactive = process.stdin.isTTY;
 
-  let baseUrl = options.url ?? process.env.PRIMORA_BASE_URL;
+  let baseUrl = options.url ?? process.env.GRILLE_BASE_URL;
   if (!baseUrl) {
     if (!interactive) throw new CliError("--url is required in non-interactive mode.");
     const entered = await p.text({
-      message: "Primora URL",
+      message: "Grille URL",
       initialValue: cfg.baseUrl,
       validate: (v) => (/^https?:\/\/.+/.test(v ?? "") ? undefined : "Must be a http(s) URL"),
     });
@@ -37,7 +37,7 @@ export async function cmdLogin(options: LoginOptions): Promise<void> {
 
   if (options.apiKey) {
     if (!/^\w+_\w+_.+/.test(options.apiKey)) {
-      throw new CliError("Malformed API key.", "Expected the full key, e.g. prm_xxxx_…");
+      throw new CliError("Malformed API key.", "Expected the full key, e.g. grl_xxxx_…");
     }
     cfg.auth = { type: "apiKey", key: options.apiKey };
     // Validate the key against the instance before saving — a stored-but-

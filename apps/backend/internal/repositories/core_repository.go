@@ -8,7 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	db "github.com/tdvorak/primora/apps/backend/internal/database/db"
+	db "github.com/tdvorak/grille/apps/backend/internal/database/db"
 )
 
 type CoreRepository struct {

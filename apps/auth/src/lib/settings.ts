@@ -6,7 +6,7 @@ import { env } from "./env.js";
 // Instance settings live in core.settings, written by the backend. A row
 // overrides the matching env var; no row means env (or the caller's default).
 // Secret values are AES-256-GCM ciphertext (base64, nonce || ct || tag)
-// encrypted by the backend with PRIMORA_ENCRYPTION_KEY.
+// encrypted by the backend with GRILLE_ENCRYPTION_KEY.
 
 const CACHE_TTL_MS = 15_000;
 const cache = new Map<string, { value: unknown; at: number }>();
@@ -40,7 +40,7 @@ export async function getStringSetting(key: string, fallback: string | undefined
 }
 
 function decryptSetting(ciphertextB64: string): string {
-  const key = decodeEncryptionKey(env.PRIMORA_ENCRYPTION_KEY);
+  const key = decodeEncryptionKey(env.GRILLE_ENCRYPTION_KEY);
   const buf = Buffer.from(ciphertextB64, "base64");
   const nonce = buf.subarray(0, 12);
   const body = buf.subarray(12);
@@ -53,7 +53,7 @@ function decryptSetting(ciphertextB64: string): string {
 
 // Same key formats as the Go Encryptor: 32 bytes as hex or base64.
 function decodeEncryptionKey(raw: string | undefined): Buffer {
-  if (!raw) throw new Error("PRIMORA_ENCRYPTION_KEY is required to read secret settings");
+  if (!raw) throw new Error("GRILLE_ENCRYPTION_KEY is required to read secret settings");
   const trimmed = raw.trim();
   for (const decoded of [
     Buffer.from(trimmed, "hex"),
@@ -62,5 +62,5 @@ function decodeEncryptionKey(raw: string | undefined): Buffer {
   ]) {
     if (decoded.length === 32) return decoded;
   }
-  throw new Error("PRIMORA_ENCRYPTION_KEY must decode to 32 bytes (hex or base64)");
+  throw new Error("GRILLE_ENCRYPTION_KEY must decode to 32 bytes (hex or base64)");
 }

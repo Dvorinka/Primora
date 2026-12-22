@@ -17,9 +17,9 @@ export interface RealtimeEvent {
 export type RealtimeState = "connecting" | "open" | "reconnecting" | "closed";
 
 export interface RealtimeClientOptions {
-  /** Primora deployment origin, e.g. http://localhost:8090 */
+  /** Grille deployment origin, e.g. http://localhost:8090 */
   endpoint: string;
-  /** project API key (prm_…) — sent as X-API-Key */
+  /** project API key (grl_…) — sent as X-API-Key */
   key: string;
   projectId: string;
   onStateChange?: (state: RealtimeState) => void;

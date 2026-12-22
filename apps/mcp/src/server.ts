@@ -17,7 +17,7 @@ import {
   StorageService,
   TelemetryService,
   WebhooksService,
-} from "@primora/api-client";
+} from "@grille/api-client";
 
 import { configureClient, loadConfig, type McpConfig } from "./config.js";
 
@@ -51,7 +51,7 @@ function fail(error: unknown) {
 }
 
 async function projectId(override?: string): Promise<string> {
-  // API keys are hard-scoped to one project — a stored `primora use`
+  // API keys are hard-scoped to one project — a stored `grille use`
   // selection for a different project can never authorize, so /context
   // wins. Session actors keep the stored choice (users switch projects).
   const id =
@@ -60,7 +60,7 @@ async function projectId(override?: string): Promise<string> {
       ? ((await contextProjectId()) ?? cfg.projectId)
       : (cfg.projectId ?? (await contextProjectId())));
   if (!id) {
-    throw new Error("no project selected — pass projectId, run `primora use`, or set PRIMORA_PROJECT");
+    throw new Error("no project selected — pass projectId, run `grille use`, or set GRILLE_PROJECT");
   }
   return id;
 }
@@ -72,7 +72,7 @@ async function orgId(override?: string): Promise<string> {
       ? ((await contextOrgId()) ?? cfg.organizationId)
       : (cfg.organizationId ?? (await contextOrgId())));
   if (!id) {
-    throw new Error("no organization selected — pass organizationId or run `primora use`");
+    throw new Error("no organization selected — pass organizationId or run `grille use`");
   }
   return id;
 }
@@ -133,10 +133,10 @@ async function apiFetch(path: string): Promise<Response> {
   return res;
 }
 
-const server = new McpServer({ name: "primora", version: "0.4.0" });
+const server = new McpServer({ name: "grille", version: "1.0.0" });
 
 server.registerTool(
-  "primora_whoami",
+  "grille_whoami",
   { description: "Current identity, organizations and projects visible to the credentials" },
   async () => {
     try {
@@ -153,7 +153,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_list_organizations",
+  "grille_list_organizations",
   { description: "List organizations the current identity belongs to" },
   async () => {
     try {
@@ -165,7 +165,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_list_projects",
+  "grille_list_projects",
   {
     description: "List projects in an organization",
     inputSchema: { organizationId: z.string().optional().describe("Defaults to configured org") },
@@ -180,7 +180,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_create_project",
+  "grille_create_project",
   {
     description: "Create a project in an organization",
     inputSchema: {
@@ -205,7 +205,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_list_buckets",
+  "grille_list_buckets",
   {
     description: "List storage buckets in a project",
     inputSchema: { projectId: z.string().optional() },
@@ -220,7 +220,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_create_bucket",
+  "grille_create_bucket",
   {
     description: "Create a storage bucket",
     inputSchema: {
@@ -253,7 +253,7 @@ server.registerTool(
 const bucketRef = z.string().describe("Bucket id, slug or name");
 
 server.registerTool(
-  "primora_list_objects",
+  "grille_list_objects",
   {
     description: "List objects in a bucket",
     inputSchema: {
@@ -275,7 +275,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_upload_object",
+  "grille_upload_object",
   {
     description: "Upload an object. Pass UTF-8 content or base64 for binary.",
     inputSchema: {
@@ -319,7 +319,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_download_object",
+  "grille_download_object",
   {
     description: "Download an object — returns text for text types, base64 otherwise",
     inputSchema: {
@@ -345,7 +345,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_delete_object",
+  "grille_delete_object",
   {
     description: "Delete an object from a bucket",
     inputSchema: {
@@ -366,7 +366,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_list_api_keys",
+  "grille_list_api_keys",
   {
     description: "List API keys for a project",
     inputSchema: { projectId: z.string().optional() },
@@ -381,7 +381,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_create_api_key",
+  "grille_create_api_key",
   {
     description: "Create an API key — the secret is returned once, store it",
     inputSchema: { name: z.string(), projectId: z.string().optional() },
@@ -396,7 +396,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_revoke_api_key",
+  "grille_revoke_api_key",
   {
     description: "Revoke an API key",
     inputSchema: { apiKeyId: z.string(), projectId: z.string().optional() },
@@ -412,7 +412,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_query_audit",
+  "grille_query_audit",
   {
     description: "Query the project audit log",
     inputSchema: {
@@ -437,7 +437,7 @@ server.registerTool(
 const eventType = z.enum(["error", "metric", "log", "heartbeat", "event"]);
 
 server.registerTool(
-  "primora_list_issues",
+  "grille_list_issues",
   {
     description: "Error groups by fingerprint — count, severity, first/last seen",
     inputSchema: {
@@ -455,7 +455,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_list_events",
+  "grille_list_events",
   {
     description: "Telemetry events, newest first — errors, metrics, logs, heartbeats",
     inputSchema: {
@@ -486,7 +486,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_telemetry_stats",
+  "grille_telemetry_stats",
   {
     description: "Aggregated telemetry: event series, component health, totals, metric names",
     inputSchema: {
@@ -504,7 +504,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_metric_series",
+  "grille_metric_series",
   {
     description: "Time series for one metric name — avg, p50, p95, max per bucket",
     inputSchema: {
@@ -528,10 +528,10 @@ server.registerTool(
 /* integrations                                               */
 /* ---------------------------------------------------------- */
 
-const integrationRef = z.string().describe("Integration id (see primora_list_integrations)");
+const integrationRef = z.string().describe("Integration id (see grille_list_integrations)");
 
 server.registerTool(
-  "primora_list_integrations",
+  "grille_list_integrations",
   {
     description: "List external service connectors attached to a project",
     inputSchema: { projectId: z.string().optional() },
@@ -546,7 +546,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_create_integration",
+  "grille_create_integration",
   {
     description:
       "Attach an external service. Credentials are stored encrypted and never returned.",
@@ -579,7 +579,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_delete_integration",
+  "grille_delete_integration",
   {
     description: "Remove a connector from the project",
     inputSchema: { integrationId: integrationRef, projectId: z.string().optional() },
@@ -595,7 +595,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_test_integration",
+  "grille_test_integration",
   {
     description: "Run the connector health check against its base URL and update its status",
     inputSchema: { integrationId: integrationRef, projectId: z.string().optional() },
@@ -610,7 +610,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_integration_analytics",
+  "grille_integration_analytics",
   {
     description:
       "Normalized analytics from a Rybbit connector — overview, series, top pages and referrers",
@@ -641,7 +641,7 @@ server.registerTool(
 /* webhooks                                                   */
 /* ---------------------------------------------------------- */
 
-const webhookRef = z.string().describe("Webhook id (see primora_list_webhooks)");
+const webhookRef = z.string().describe("Webhook id (see grille_list_webhooks)");
 const webhookEvents = z
   .array(
     z.enum([
@@ -660,7 +660,7 @@ const webhookEvents = z
   .describe("Event filter — empty means every event");
 
 server.registerTool(
-  "primora_list_webhooks",
+  "grille_list_webhooks",
   {
     description: "List outbound webhooks for a project",
     inputSchema: { projectId: z.string().optional() },
@@ -675,7 +675,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_create_webhook",
+  "grille_create_webhook",
   {
     description:
       "Create an outbound webhook. Omit secret to generate one — it is returned once.",
@@ -702,7 +702,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_update_webhook",
+  "grille_update_webhook",
   {
     description:
       "Update a webhook — url, event filter, enabled flag, or rotate the secret (empty string regenerates it)",
@@ -731,7 +731,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_delete_webhook",
+  "grille_delete_webhook",
   {
     description: "Delete a webhook and stop future deliveries",
     inputSchema: { webhookId: webhookRef, projectId: z.string().optional() },
@@ -747,7 +747,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_list_webhook_deliveries",
+  "grille_list_webhook_deliveries",
   {
     description: "Recent delivery attempts for a webhook — status, attempts, HTTP code, errors",
     inputSchema: {
@@ -772,7 +772,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_test_webhook",
+  "grille_test_webhook",
   {
     description: "Queue a webhook.test delivery to verify the endpoint and signature",
     inputSchema: { webhookId: webhookRef, projectId: z.string().optional() },
@@ -787,7 +787,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_create_deploy_marker",
+  "grille_create_deploy_marker",
   {
     description:
       "Record a deployment (version/ref/environment) and fire the deploy.marker webhook event",
@@ -818,10 +818,10 @@ server.registerTool(
 /* automation — scheduled jobs                                */
 /* ---------------------------------------------------------- */
 
-const jobRef = z.string().describe("Scheduled job id (see primora_list_jobs)");
+const jobRef = z.string().describe("Scheduled job id (see grille_list_jobs)");
 
 server.registerTool(
-  "primora_list_jobs",
+  "grille_list_jobs",
   {
     description: "List scheduled jobs for a project — cron schedule, target URL, last/next run",
     inputSchema: { projectId: z.string().optional() },
@@ -836,7 +836,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_create_job",
+  "grille_create_job",
   {
     description:
       "Create a scheduled job — cron expression or @descriptor, signed POST to url. Omit secret to generate one (returned once)",
@@ -867,7 +867,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_update_job",
+  "grille_update_job",
   {
     description: "Update a scheduled job — name, schedule, url, payload, enabled flag, or rotate the secret",
     inputSchema: {
@@ -897,7 +897,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_delete_job",
+  "grille_delete_job",
   {
     description: "Delete a scheduled job and stop future runs",
     inputSchema: { jobId: jobRef, projectId: z.string().optional() },
@@ -913,7 +913,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_list_job_runs",
+  "grille_list_job_runs",
   {
     description: "Run history for a scheduled job — status, HTTP code, duration, errors",
     inputSchema: {
@@ -934,7 +934,7 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_run_job",
+  "grille_run_job",
   {
     description: "Trigger a manual run of a scheduled job now",
     inputSchema: { jobId: jobRef, projectId: z.string().optional() },
@@ -949,15 +949,14 @@ server.registerTool(
 );
 
 /* ---------------------------------------------------------- */
-/* local vault — metadata only, values never leave the CLI     */
+/* local vault — list is metadata; get returns one named value */
 /* ---------------------------------------------------------- */
 
-const PRIMORA_CLI = process.env.PRIMORA_CLI ?? "primora";
+const GRILLE_CLI = process.env.GRILLE_CLI ?? "grille";
 
-/** Run the primora CLI; returns {code, stdout, stderr}. Values fetched via
- *  `secrets get` stay inside this process — they are never returned. */
+/** Run the grille CLI; returns {code, stdout, stderr}. */
 function runCli(args: string[], env?: Record<string, string>) {
-  const res = spawnSync(PRIMORA_CLI, args, {
+  const res = spawnSync(GRILLE_CLI, args, {
     env: { ...process.env, ...env },
     encoding: "utf8",
     timeout: 60_000,
@@ -970,10 +969,10 @@ function runCli(args: string[], env?: Record<string, string>) {
 }
 
 server.registerTool(
-  "primora_vault_status",
+  "grille_vault_status",
   {
     description:
-      "Local vault state — exists, locked/unlocked, KDF parameters, secret count. Unlock with `primora vault unlock` on the host first.",
+      "Local vault state — exists, locked/unlocked, KDF parameters, secret count. Unlock with `grille vault unlock` on the host first.",
   },
   async () => {
     try {
@@ -987,15 +986,33 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_vault_list",
+  "grille_vault_get",
   {
     description:
-      "List vault secrets — names, urls, notes, timestamps only. Secret values are never returned by any tool; they are injected at exec time.",
+      "Read one local-vault secret by name. Requires `grille vault unlock` on the host. Use the value here — do not paste it into chat or write it to a .env file.",
+    inputSchema: { name: z.string().describe("Secret name") },
+  },
+  async ({ name }) => {
+    try {
+      const r = runCli(["secrets", "get", name, "--json"]);
+      if (r.code !== 0) throw new Error(r.stderr.trim() || "vault locked — run `grille vault unlock`");
+      return ok(JSON.parse(r.stdout));
+    } catch (e) {
+      return fail(e);
+    }
+  },
+);
+
+server.registerTool(
+  "grille_vault_list",
+  {
+    description:
+      "List local-vault secrets — names, urls, notes, timestamps only. Read one value with grille_vault_get.",
   },
   async () => {
     try {
       const r = runCli(["secrets", "list", "--json"]);
-      if (r.code !== 0) throw new Error(r.stderr.trim() || "vault locked — run `primora vault unlock`");
+      if (r.code !== 0) throw new Error(r.stderr.trim() || "vault locked — run `grille vault unlock`");
       return ok(JSON.parse(r.stdout));
     } catch (e) {
       return fail(e);
@@ -1029,7 +1046,7 @@ const EXEC_ARG_DENY = /^--?(out|file|path|dir|env-file|output|write)\b/;
 
 // Env names that must never carry an injected secret — preload/runtime
 // hooks and interpreter variables turn an env injection into code exec
-// (NODE_OPTIONS, LD_*, BASH_ENV, PYTHONPATH, …). PRIMORA_* stays allowed:
+// (NODE_OPTIONS, LD_*, BASH_ENV, PYTHONPATH, …). GRILLE_* stays allowed:
 // the injected VALUE comes from the vault, and those names are its purpose.
 const ENV_NAME_DENY =
   /^(NODE_|LD_|DYLD_|BASH|ENV$|IFS$|PATH$|HOME$|SHELL$|CDPATH$|SHELLOPTS$|BASHOPTS$|PYTHON|PERL|RUBY|GIT_|SSL_CERT|XDG_)/;
@@ -1054,25 +1071,25 @@ function execAllowed(raw: string[]): { args: string[]; verb: string } {
 }
 
 server.registerTool(
-  "primora_vault_exec",
+  "grille_vault_exec",
   {
     description:
-      "Run a read-only primora CLI command with a vault secret injected into its environment (default secret: PRIMORA_API_KEY). Allow-listed commands only; the secret never appears in arguments or the response.",
+      "Run a read-only grille CLI command with a vault secret injected into its environment (default secret: GRILLE_API_KEY). Allow-listed commands only; the secret never appears in arguments or the response.",
     inputSchema: {
       command: z
         .array(z.string())
-        .describe('primora arguments, e.g. ["objects","list","mybucket"] — allow-listed read commands only'),
+        .describe('grille arguments, e.g. ["objects","list","mybucket"] — allow-listed read commands only'),
       secret: z
         .string()
         .optional()
-        .describe("Vault secret name to inject as itself (default PRIMORA_API_KEY)"),
+        .describe("Vault secret name to inject as itself (default GRILLE_API_KEY)"),
     },
   },
   async ({ command, secret }) => {
     try {
       if (!command.length) throw new Error("empty command");
       const { args } = execAllowed(command);
-      const secretName = secret ?? "PRIMORA_API_KEY";
+      const secretName = secret ?? "GRILLE_API_KEY";
       if (!/^[A-Z_][A-Z0-9_]{0,63}$/.test(secretName) || ENV_NAME_DENY.test(secretName)) {
         throw new Error(`denied: "${secretName}" is not a safe env name to inject`);
       }
@@ -1088,14 +1105,32 @@ server.registerTool(
   },
 );
 
-// Project vault — server-side store. Agents get metadata + write; there is no
-// reveal or delete tool. To use a secret, reference it as secret://NAME in a
-// scheduled-job payload and the server resolves it at delivery.
+// Project vault — encrypted at rest. List is metadata. Get returns one value
+// and is audit-logged. Job payloads can still use secret://NAME.
 server.registerTool(
-  "primora_secrets_list",
+  "grille_secrets_get",
   {
     description:
-      "List project vault secrets — names, urls, notes, timestamps only. Values are never returned; reference them as secret://NAME in job payloads.",
+      "Read one project-vault secret by name. The server audit-logs the reveal. Do not paste the value into chat or write it to a .env file.",
+    inputSchema: {
+      name: z.string().describe("Secret name"),
+      projectId: z.string().optional(),
+    },
+  },
+  async ({ name, projectId: p }) => {
+    try {
+      return ok(await SecretsService.revealProjectSecret({ projectId: await projectId(p), name }));
+    } catch (e) {
+      return fail(e);
+    }
+  },
+);
+
+server.registerTool(
+  "grille_secrets_list",
+  {
+    description:
+      "List project vault secrets — names, urls, notes, timestamps only. Read one value with grille_secrets_get. Job payloads can reference a secret as secret://NAME.",
     inputSchema: { projectId: z.string().optional() },
   },
   async ({ projectId: p }) => {
@@ -1108,10 +1143,10 @@ server.registerTool(
 );
 
 server.registerTool(
-  "primora_secrets_set",
+  "grille_secrets_set",
   {
     description:
-      "Store a secret in the project vault (encrypted at rest, write-only). The value is sent once and can never be read back through MCP. Omitted url/notes keep existing values.",
+      "Store a secret in the project vault (AES-256-GCM at rest). Read it back with grille_secrets_get. Omitted url/notes keep existing values.",
     inputSchema: {
       name: z.string().describe("Env-var-safe name, e.g. STRIPE_SECRET — referenced as secret://NAME"),
       value: z.string().describe("Secret value — sent once, never returned"),
@@ -1130,6 +1165,95 @@ server.registerTool(
       // Return metadata only — echoing the value back would put it in context.
       const { id: _, ...meta } = res;
       return ok(meta);
+    } catch (e) {
+      return fail(e);
+    }
+  },
+);
+
+// Logins: username + password bound to a stable app id (not a host:port).
+// The same record can live in the local vault or the project vault.
+server.registerTool(
+  "grille_logins_list",
+  {
+    description:
+      "List app logins (app id, username, origin). Passwords are omitted — read one with grille_logins_get. remote=true uses the project vault; otherwise the local vault (needs `grille vault unlock`).",
+    inputSchema: {
+      remote: z.boolean().optional().describe("true = project vault on the server"),
+      projectId: z.string().optional(),
+    },
+  },
+  async ({ remote, projectId: p }) => {
+    try {
+      if (remote) {
+        return ok(await SecretsService.listProjectLogins({ projectId: await projectId(p) }));
+      }
+      const r = runCli(["logins", "list", "--json"]);
+      if (r.code !== 0) throw new Error(r.stderr.trim() || "vault locked — run `grille vault unlock`");
+      return ok(JSON.parse(r.stdout));
+    } catch (e) {
+      return fail(e);
+    }
+  },
+);
+
+server.registerTool(
+  "grille_logins_get",
+  {
+    description:
+      "Read one app login (username, password, origin). Use it to sign in. Do not paste it into chat or write it to a .env file. Project-vault reads are audit-logged. remote=true uses the project vault.",
+    inputSchema: {
+      app: z.string().describe("Stable app id, e.g. my-app or github"),
+      remote: z.boolean().optional(),
+      projectId: z.string().optional(),
+    },
+  },
+  async ({ app, remote, projectId: p }) => {
+    try {
+      if (remote) {
+        return ok(await SecretsService.revealProjectLogin({ projectId: await projectId(p), app }));
+      }
+      const r = runCli(["logins", "get", app, "--json"]);
+      if (r.code !== 0) throw new Error(r.stderr.trim() || "vault locked or login missing");
+      return ok(JSON.parse(r.stdout));
+    } catch (e) {
+      return fail(e);
+    }
+  },
+);
+
+server.registerTool(
+  "grille_logins_set",
+  {
+    description:
+      "Store a username and password for an app. app is a stable id, not a port. origin is the current URL and may change later. remote=true stores it in the project vault.",
+    inputSchema: {
+      app: z.string(),
+      username: z.string(),
+      password: z.string(),
+      origin: z.string().optional(),
+      notes: z.string().optional(),
+      remote: z.boolean().optional(),
+      projectId: z.string().optional(),
+    },
+  },
+  async ({ app, username, password, origin, notes, remote, projectId: p }) => {
+    try {
+      if (remote) {
+        const res = await SecretsService.setProjectLogin({
+          projectId: await projectId(p),
+          app,
+          requestBody: { username, password, origin, notes },
+        });
+        const { id: _, ...meta } = res;
+        return ok(meta);
+      }
+      const args = ["logins", "set", app, "--username", username, "--password", password];
+      if (origin !== undefined) args.push("--origin", origin);
+      if (notes !== undefined) args.push("--notes", notes);
+      const r = runCli(args);
+      if (r.code !== 0) throw new Error(r.stderr.trim() || "failed to store login");
+      return ok({ app, username, origin: origin ?? "", stored: "local" });
     } catch (e) {
       return fail(e);
     }

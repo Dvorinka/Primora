@@ -15,11 +15,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/tdvorak/primora/apps/backend/internal/handlers"
-	"github.com/tdvorak/primora/apps/backend/internal/observability"
-	"github.com/tdvorak/primora/apps/backend/internal/repositories"
-	"github.com/tdvorak/primora/apps/backend/internal/services"
-	"github.com/tdvorak/primora/apps/backend/internal/storage"
+	"github.com/tdvorak/grille/apps/backend/internal/handlers"
+	"github.com/tdvorak/grille/apps/backend/internal/observability"
+	"github.com/tdvorak/grille/apps/backend/internal/repositories"
+	"github.com/tdvorak/grille/apps/backend/internal/services"
+	"github.com/tdvorak/grille/apps/backend/internal/storage"
 )
 
 // Integration tests require a running PostgreSQL instance

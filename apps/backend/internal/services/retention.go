@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/tdvorak/primora/apps/backend/internal/repositories"
+	"github.com/tdvorak/grille/apps/backend/internal/repositories"
 )
 
 // RetentionSweeper deletes telemetry events, audit rows, and webhook

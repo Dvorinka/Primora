@@ -14,7 +14,7 @@ export type CreateInboundHookRequest = {
      */
     function_id?: string;
     /**
-     * Optional — stored encrypted; callers must then sign bodies with X-Primora-Signature.
+     * Optional — stored encrypted; callers must then sign bodies with X-Grille-Signature.
      */
     secret?: string;
     enabled?: boolean;

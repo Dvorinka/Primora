@@ -14,11 +14,11 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	db "github.com/tdvorak/primora/apps/backend/internal/database/db"
-	"github.com/tdvorak/primora/apps/backend/internal/middleware"
-	"github.com/tdvorak/primora/apps/backend/internal/observability"
-	apperrors "github.com/tdvorak/primora/apps/backend/internal/response"
-	"github.com/tdvorak/primora/apps/backend/internal/services"
+	db "github.com/tdvorak/grille/apps/backend/internal/database/db"
+	"github.com/tdvorak/grille/apps/backend/internal/middleware"
+	"github.com/tdvorak/grille/apps/backend/internal/observability"
+	apperrors "github.com/tdvorak/grille/apps/backend/internal/response"
+	"github.com/tdvorak/grille/apps/backend/internal/services"
 )
 
 type HTTPHandler struct {
@@ -137,6 +137,10 @@ func (h *HTTPHandler) Register(router *gin.Engine) {
 	api.PUT("/projects/:projectID/secrets/:name", h.setProjectSecret)
 	api.DELETE("/projects/:projectID/secrets/:name", h.deleteProjectSecret)
 	api.POST("/projects/:projectID/secrets/:name/reveal", h.revealProjectSecret)
+	api.GET("/projects/:projectID/logins", h.listProjectLogins)
+	api.PUT("/projects/:projectID/logins/:app", h.setProjectLogin)
+	api.DELETE("/projects/:projectID/logins/:app", h.deleteProjectLogin)
+	api.POST("/projects/:projectID/logins/:app/reveal", h.revealProjectLogin)
 
 	api.GET("/projects/:projectID/alerts", h.listAlertRules)
 	api.POST("/projects/:projectID/alerts", h.createAlertRule)
@@ -832,7 +836,7 @@ func (h *HTTPHandler) uploadObject(c *gin.Context) {
 		h.handleError(c, err)
 		return
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	result, err := h.Platform.UploadObject(c.Request.Context(), actor, bucketID, strings.TrimPrefix(objectKey, "/"), fileHeader.Header.Get("Content-Type"), file, middleware.RequestIDFromContext(c))
 	if err != nil {
 		h.handleError(c, err)
@@ -878,7 +882,7 @@ func (h *HTTPHandler) downloadObject(c *gin.Context) {
 		h.handleError(c, err)
 		return
 	}
-	defer reader.Close()
+	defer func() { _ = reader.Close() }()
 	c.Header("Content-Type", object.ContentType)
 	c.Header("Content-Length", strconv.FormatInt(object.SizeBytes, 10))
 	c.Header("ETag", object.ChecksumSha256)
@@ -982,12 +986,17 @@ func (h *HTTPHandler) auditLogs(c *gin.Context) {
 	}
 	query := strings.TrimSpace(c.Query("q"))
 	action := strings.TrimSpace(c.Query("action"))
-	result, err := h.Platform.ListAuditLogs(c.Request.Context(), actor, projectID, query, action, limit, offset)
+	actorType := strings.TrimSpace(c.Query("actor_type"))
+	if actorType != "" && actorType != "user" && actorType != "api_key" {
+		apperrors.Abort(c, http.StatusBadRequest, "invalid_actor_type", "actor_type must be user or api_key")
+		return
+	}
+	result, err := h.Platform.ListAuditLogs(c.Request.Context(), actor, projectID, query, action, actorType, limit, offset)
 	if err != nil {
 		h.handleError(c, err)
 		return
 	}
-	total, err := h.Platform.CountAuditLogs(c.Request.Context(), actor, projectID, query, action)
+	total, err := h.Platform.CountAuditLogs(c.Request.Context(), actor, projectID, query, action, actorType)
 	if err != nil {
 		h.handleError(c, err)
 		return

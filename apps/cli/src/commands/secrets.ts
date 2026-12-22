@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import * as p from "@clack/prompts";
-import { SecretsService, type ProjectSecret } from "@primora/api-client";
+import { SecretsService, type ProjectSecret } from "@grille/api-client";
 
 import { loadConfig } from "../config.js";
 import { CliError, configureClient, requireAuth, requireProject } from "../http.js";
@@ -87,7 +87,7 @@ export async function cmdSecretsSet(name: string, options: SetOptions): Promise<
 async function pickRemote(projectId: string, message: string): Promise<string> {
   const { items } = await SecretsService.listProjectSecrets({ projectId });
   if (!items.length) {
-    dim("Project vault is empty — `primora secrets set NAME --remote`.");
+    dim("Project vault is empty — `grille secrets set NAME --remote`.");
     process.exit(0);
   }
   const picked = await p.select({
@@ -118,10 +118,10 @@ export async function cmdSecretsGet(
   }
   const vault = await unlockVault(options);
   if (!name) {
-    if (!process.stdin.isTTY) throw new CliError("Usage: primora secrets get <name>");
+    if (!process.stdin.isTTY) throw new CliError("Usage: grille secrets get <name>");
     const names = Object.keys(vault.data.secrets).sort();
     if (!names.length) {
-      dim("Vault is empty — `primora secrets set NAME`.");
+      dim("Vault is empty — `grille secrets set NAME`.");
       return;
     }
     const picked = await p.select({
@@ -165,7 +165,7 @@ export async function cmdSecretsList(
       return;
     }
     if (!items.length) {
-      dim("Project vault is empty — `primora secrets set NAME --remote`.");
+      dim("Project vault is empty — `grille secrets set NAME --remote`.");
       return;
     }
     printTable(["NAME", "URL", "NOTES", "UPDATED"], items.map(remoteRow));
@@ -186,7 +186,7 @@ export async function cmdSecretsList(
     return;
   }
   if (!rows.length) {
-    dim("Vault is empty — `primora secrets set NAME` or `primora secrets import .env`.");
+    dim("Vault is empty — `grille secrets set NAME` or `grille secrets import .env`.");
     return;
   }
   printTable(
@@ -212,7 +212,7 @@ export async function cmdSecretsRemove(
   }
   const vault = await unlockVault(options);
   if (!name) {
-    if (!process.stdin.isTTY) throw new CliError("Usage: primora secrets rm <name>");
+    if (!process.stdin.isTTY) throw new CliError("Usage: grille secrets rm <name>");
     const names = Object.keys(vault.data.secrets).sort();
     if (!names.length) {
       dim("Vault is empty.");

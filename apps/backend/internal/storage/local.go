@@ -43,7 +43,7 @@ func (s *LocalStore) Put(ctx context.Context, bucketID, objectKey string, reader
 	if err != nil {
 		return PutResult{}, fmt.Errorf("create temp object: %w", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	hasher := sha256.New()
 	writer := io.MultiWriter(file, hasher)

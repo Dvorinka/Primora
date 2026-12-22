@@ -12,7 +12,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/tdvorak/primora/apps/backend/internal/models"
+	"github.com/tdvorak/grille/apps/backend/internal/models"
 )
 
 // rybbitClient is a read-only client for a self-hosted Rybbit instance's
@@ -44,7 +44,7 @@ func (c *rybbitClient) get(ctx context.Context, path string, query url.Values, o
 	if err != nil {
 		return fmt.Errorf("rybbit unreachable: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 	if err != nil {
 		return err

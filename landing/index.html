@@ -3,520 +3,573 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Primora — Self-hosted backend platform</title>
-<meta name="description" content="Primora is a self-hosted backend platform: auth, Postgres-backed APIs, S3-style object storage, JSON collections, scoped API keys, and a full audit log on your own hardware.">
-<meta property="og:title" content="Primora — Self-hosted backend platform">
-<meta property="og:description" content="Auth, Postgres-backed APIs, object storage, and audit logs on your own hardware. No hosted tier.">
+<title>Grille - Self-hosted backend where agents see only the windows you cut</title>
+<meta name="description" content="Grille is a self-hosted backend platform: auth, databases, object storage, JSON collections, functions, schedules, telemetry, secrets vault, scoped API keys, and audit logs on your own hardware.">
+<meta property="og:title" content="Grille - Self-hosted backend platform">
+<meta property="og:description" content="A card with holes laid over ciphertext. People and agents see only the windows you cut for them.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="screenshots/overview.png">
-<link rel="icon" type="image/svg+xml" href="primora.svg">
+<link rel="icon" type="image/svg+xml" href="grille.svg">
 <style>
   @font-face {
-    font-family: "Geist";
-    src: url("fonts/geist-sans.woff2") format("woff2");
-    font-weight: 100 900;
+    font-family: "Martian Mono Variable";
+    src: url("fonts/martian-mono-latin-wdth-normal.woff2") format("woff2-variations");
+    font-weight: 100 800;
+    font-stretch: 75% 112.5%;
     font-display: swap;
   }
   @font-face {
-    font-family: "Geist Mono";
-    src: url("fonts/geist-mono.woff2") format("woff2");
-    font-weight: 100 900;
+    font-family: "Schibsted Grotesk Variable";
+    src: url("fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2-variations");
+    font-weight: 400 900;
     font-display: swap;
   }
 
   :root {
-    --bg: #0a0a0b;
-    --bg-panel: #0f0f11;
-    --surface: #141416;
-    --surface-2: #1b1b1f;
-    --border: #222227;
-    --border-strong: #303036;
-    --text-1: #f4f4f5;
-    --text-2: #a2a2ab;
-    --text-3: #63636d;
-    --accent: #f4693a;
-    --accent-hover: #ff7c4e;
-    --accent-fg: #1c0d05;
-    --accent-muted: rgba(244, 105, 58, 0.12);
-    --accent-border: rgba(244, 105, 58, 0.35);
-    --success: #4cc38a;
-    --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, "SF Mono", monospace;
-    --radius: 8px;
-    --radius-lg: 12px;
+    --ground: #0e231e;
+    --plate: #14302a;
+    --raised: #1d4038;
+    --line: #2a5246;
+    --glyph: #2f5848;
+    --well: #0a1b17;
+    --text: #eef4e6;
+    --soft: #a6c6b6;
+    --lamp: #ffd76a;
+    --on-lamp: #17241c;
+    --signal: #6fe0a0;
+    --alarm: #ff8a6c;
+    --mono: "Martian Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+    --body: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
     color-scheme: dark;
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  html { scroll-behavior: smooth; }
-
+  html { scroll-behavior: smooth; background: var(--ground); }
   body {
-    font-family: var(--font-sans);
-    font-size: 0.9375rem;
-    line-height: 1.6;
-    letter-spacing: -0.006em;
-    background: var(--bg);
-    color: var(--text-1);
+    background: var(--ground);
+    color: var(--text);
+    font: 400 0.9375rem/1.6 var(--body);
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
   }
-
-  ::selection { background: var(--accent-border); color: var(--text-1); }
-
   a { color: inherit; text-decoration: none; }
-  code, pre, .mono { font-family: var(--font-mono); }
+  code, pre { font-family: var(--mono); font-stretch: 82%; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+  ::selection { background: var(--lamp); color: var(--on-lamp); }
 
-  .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+  .wrap { max-width: 78rem; margin: 0 auto; padding: 0 1.5rem; }
 
-  /* ------------------------------ nav ------------------------------ */
+  /* nav */
   .nav {
-    position: fixed; inset: 0 0 auto 0; z-index: 50;
-    border-bottom: 1px solid var(--border);
-    background: rgba(10, 10, 11, 0.8);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--ground) 90%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
   }
   .nav-inner {
-    display: flex; align-items: center; justify-content: space-between;
-    height: 3.5rem;
+    height: 3.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
   }
-  .nav-brand { display: flex; align-items: center; gap: 0.625rem; font-weight: 600; letter-spacing: -0.02em; }
-  .nav-brand img { width: 1.375rem; height: 1.375rem; border-radius: 5px; }
-  .nav-links { display: flex; align-items: center; gap: 1.75rem; font-size: 0.8125rem; color: var(--text-2); }
-  .nav-links a:hover { color: var(--text-1); }
-  .nav-cta {
-    display: inline-flex; align-items: center; gap: 0.5rem;
-    font-size: 0.8125rem; font-weight: 500;
-    color: var(--text-1);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    padding: 0.375rem 0.75rem;
-    transition: border-color 0.15s, background 0.15s;
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    font: 700 1.05rem/1 var(--mono);
+    font-stretch: 88%;
   }
-  .nav-cta:hover { border-color: var(--accent-border); background: var(--accent-muted); color: var(--text-1); }
-  .nav-cta svg { width: 0.9375rem; height: 0.9375rem; }
-  @media (max-width: 720px) { .nav-links a:not(.nav-cta) { display: none; } }
+  .brand img { width: 1.75rem; height: 1.75rem; display: block; }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.875rem;
+    color: var(--soft);
+  }
+  .nav-links a:hover { color: var(--text); }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.45rem 1.15rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    border: 0;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(225deg, transparent 8px, var(--lamp) 0);
+    color: var(--on-lamp);
+    padding-right: 1.4rem;
+  }
+  .btn-primary:hover { filter: brightness(1.07); }
+  .btn-plain {
+    background: var(--raised);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .btn-plain:hover { box-shadow: inset 0 0 0 1px var(--soft); }
+  @media (max-width: 720px) {
+    .nav-links a:not(.btn) { display: none; }
+  }
 
-  /* ------------------------------ hero ------------------------------ */
-  .hero {
-    position: relative;
-    padding: 9.5rem 0 5rem;
-    border-bottom: 1px solid var(--border);
+  /* cipher band */
+  .cipher-strip {
+    height: 4.5rem;
     overflow: hidden;
+    position: relative;
+    border-bottom: 1px solid var(--line);
+    background: var(--well);
+    user-select: none;
   }
-  .hero::before {
-    content: "";
-    position: absolute; inset: 0;
-    background-image:
-      linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 75%);
-    -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 75%);
-    pointer-events: none;
+  .cipher-rows {
+    font: 400 0.72rem/1.5rem var(--mono);
+    letter-spacing: 0.9rem;
+    white-space: pre;
+    color: var(--glyph);
+    padding-left: 0.6rem;
+    opacity: 0.85;
   }
-  .hero-inner { position: relative; text-align: center; }
-  .eyebrow {
-    display: inline-flex; align-items: center; gap: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.12em;
+
+  /* hero */
+  .hero {
+    padding: 4.5rem 0 4.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: 3rem;
+    align-items: center;
+  }
+  .kicker {
+    display: inline-block;
+    font: 600 0.75rem/1 var(--mono);
     text-transform: uppercase;
-    color: var(--text-3);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 0.3125rem 0.875rem;
+    letter-spacing: 0.08em;
+    color: var(--lamp);
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font: 700 clamp(2.1rem, 4.8vw, 3.6rem)/1.08 var(--mono);
+    font-stretch: 84%;
+    margin-bottom: 1.25rem;
+    text-wrap: balance;
+  }
+  .hero h1 span.lit {
+    background: var(--lamp);
+    color: var(--on-lamp);
+    padding: 0 0.3rem;
+  }
+  .hero p.lead {
+    font-size: 1.05rem;
+    color: var(--soft);
+    max-width: 54ch;
     margin-bottom: 1.75rem;
   }
-  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
-  .hero h1 {
-    font-size: clamp(2.5rem, 6.5vw, 4.25rem);
-    font-weight: 600;
-    letter-spacing: -0.04em;
-    line-height: 1.05;
-    max-width: 17ch;
-    margin: 0 auto 1.25rem;
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.75rem;
   }
-  .hero h1 em { font-style: normal; color: var(--accent); }
-  .hero-sub {
-    font-size: 1.0625rem;
-    color: var(--text-2);
-    max-width: 34rem;
-    margin: 0 auto 2.5rem;
-  }
-  .hero-actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 0.5rem;
-    font-family: inherit;
-    font-size: 0.875rem; font-weight: 500;
-    border-radius: var(--radius);
-    padding: 0.625rem 1.125rem;
-    border: 1px solid transparent;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s, color 0.15s;
-  }
-  .btn-primary { background: var(--accent); color: var(--accent-fg); }
-  .btn-primary:hover { background: var(--accent-hover); }
-  .btn-secondary { background: var(--surface); border-color: var(--border-strong); color: var(--text-1); }
-  .btn-secondary:hover { border-color: var(--text-3); }
-  .btn svg { width: 1rem; height: 1rem; }
-
   .install {
-    display: inline-flex; align-items: center; gap: 0.875rem;
-    margin-top: 2rem;
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 0.625rem 0.625rem 0.625rem 1rem;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    color: var(--text-2);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: var(--well);
+    border: 1px solid var(--line);
+    padding: 0.6rem 0.6rem 0.6rem 1rem;
     max-width: 100%;
   }
-  .install .prompt { color: var(--accent); user-select: none; }
-  .install code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .install button {
-    flex: none;
-    display: inline-flex; align-items: center; gap: 0.375rem;
-    font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase;
-    color: var(--text-3);
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.375rem 0.625rem;
-    cursor: pointer;
-    transition: color 0.15s, border-color 0.15s;
-  }
-  .install button:hover { color: var(--text-1); border-color: var(--border-strong); }
-  .install button.copied { color: var(--success); border-color: var(--success); }
-  .install button svg { width: 0.8125rem; height: 0.8125rem; }
-  @media (max-width: 560px) {
-    .install { font-size: 0.6875rem; }
-  }
-
-  /* --------------------------- screenshot --------------------------- */
-  .shot-section { padding: 0 0 5.5rem; border-bottom: 1px solid var(--border); }
-  .shot {
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-lg);
+  .install .prompt { color: var(--lamp); font-family: var(--mono); font-weight: 700; }
+  .install code {
+    flex: 1;
+    min-width: 0;
     overflow: hidden;
-    background: var(--bg-panel);
-    box-shadow: 0 24px 64px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03);
-    margin-top: -1px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.8rem;
+    color: var(--text);
   }
-  .shot-bar {
-    display: flex; align-items: center; gap: 0.375rem;
-    padding: 0.625rem 0.875rem;
-    border-bottom: 1px solid var(--border);
+  .install button {
+    background: var(--raised);
+    border: 1px solid var(--line);
+    padding: 0.3rem 0.7rem;
+    font: 600 0.72rem/1 var(--mono);
+    text-transform: uppercase;
+    color: var(--soft);
   }
-  .shot-bar .led { width: 9px; height: 9px; border-radius: 50%; background: var(--surface-3); }
-  .shot-bar .url {
-    margin-left: 0.75rem;
-    font-family: var(--font-mono); font-size: 0.6875rem; color: var(--text-3);
-    background: var(--surface); border: 1px solid var(--border); border-radius: 5px;
-    padding: 0.1875rem 0.625rem;
-  }
-  .shot img { display: block; width: 100%; }
+  .install button:hover { color: var(--text); border-color: var(--lamp); }
+  .install button.copied { background: var(--signal); color: var(--on-lamp); border-color: var(--signal); }
 
-  /* ---------------------------- sections ---------------------------- */
-  section.block { padding: 5.5rem 0; border-bottom: 1px solid var(--border); }
-  .section-head { margin-bottom: 3rem; max-width: 40rem; }
-  .section-head .kicker {
-    font-family: var(--font-mono); font-size: 0.6875rem;
-    letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--accent);
-    display: block; margin-bottom: 0.875rem;
+  /* turning grille */
+  .grille-wrap {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+  }
+  .grille {
+    position: relative;
+    width: min(100%, 22.5rem);
+    aspect-ratio: 1;
+    border: 0;
+    background: transparent;
+    padding: 0;
+  }
+  .grille-letters {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    background: var(--lamp);
+    color: var(--on-lamp);
+  }
+  .grille-letters span {
+    display: grid;
+    place-items: center;
+    font: 700 clamp(0.85rem, 2.5vw, 1.25rem)/1 var(--mono);
+  }
+  .grille-card {
+    position: absolute;
+    inset: -3.75%;
+    width: 107.5%;
+    height: 107.5%;
+    transition: transform 850ms cubic-bezier(0.6, 0, 0.2, 1);
+    overflow: visible;
+  }
+  .grille-card path { fill: var(--raised); fill-opacity: 0.985; }
+  .grille-caption {
+    font: 600 0.92rem/1.4 var(--mono);
+    font-stretch: 88%;
+    color: var(--text);
+    text-align: center;
+  }
+  .grille-hint {
+    font-size: 0.8rem;
+    color: var(--soft);
+    text-align: center;
+  }
+
+  /* sections */
+  section.block {
+    padding: 4.5rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-head {
+    max-width: 46rem;
+    margin-bottom: 2.25rem;
   }
   .section-head h2 {
-    font-size: clamp(1.625rem, 3.5vw, 2.25rem);
-    font-weight: 600; letter-spacing: -0.03em; line-height: 1.15;
-    margin-bottom: 0.75rem;
+    font: 700 clamp(1.5rem, 3vw, 2.25rem)/1.15 var(--mono);
+    font-stretch: 85%;
+    margin-bottom: 0.65rem;
   }
-  .section-head p { color: var(--text-2); }
+  .section-head p { color: var(--soft); }
 
-  /* fact strip */
-  .facts {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    border: 1px solid var(--border); border-radius: var(--radius-lg);
-    overflow: hidden; background: var(--bg-panel);
+  /* interactive Line preview */
+  .line-demo {
+    background: linear-gradient(225deg, transparent 14px, var(--plate) 0);
+    padding: 1.5rem;
+    display: grid;
+    gap: 1rem;
   }
-  .fact { padding: 1.5rem; border-left: 1px solid var(--border); }
-  .fact:first-child { border-left: 0; }
-  .fact .v { font-family: var(--font-mono); font-size: 1.375rem; font-weight: 500; color: var(--text-1); font-variant-numeric: tabular-nums; }
-  .fact .v em { font-style: normal; color: var(--accent); }
-  .fact .k { font-size: 0.75rem; color: var(--text-3); margin-top: 0.25rem; }
-  @media (max-width: 720px) {
-    .facts { grid-template-columns: 1fr 1fr; }
-    .fact:nth-child(3) { border-left: 0; }
-    .fact:nth-child(n+3) { border-top: 1px solid var(--border); }
+  .line-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    background: var(--well);
+    border: 1px solid var(--line);
+    padding: 0.7rem 1rem;
   }
+  .line-bar input {
+    flex: 1 1 14rem;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: var(--text);
+    font: 500 0.9rem/1.4 var(--mono);
+  }
+  .line-out {
+    font-size: 0.875rem;
+    color: var(--lamp);
+    font-family: var(--mono);
+  }
+  .line-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .line-chips button {
+    background: var(--raised);
+    border: 1px solid var(--line);
+    padding: 0.3rem 0.65rem;
+    font: 500 0.78rem/1.2 var(--mono);
+    color: var(--soft);
+  }
+  .line-chips button:hover { background: var(--lamp); color: var(--on-lamp); border-color: var(--lamp); }
+
+  /* hero screenshot */
+  .hero-shot {
+    background: linear-gradient(225deg, transparent 16px, var(--plate) 0);
+    padding: 0.9rem;
+    border: 1px solid var(--line);
+  }
+  .hero-shot img { width: 100%; display: block; border: 1px solid var(--line); }
 
   /* feature grid */
   .grid {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    border: 1px solid var(--border); border-radius: var(--radius-lg);
-    overflow: hidden; background: var(--bg-panel);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
   }
-  .cell {
-    padding: 1.75rem;
-    border-left: 1px solid var(--border);
-    border-top: 1px solid var(--border);
-    transition: background 0.15s;
+  .plate {
+    background: linear-gradient(225deg, transparent 12px, var(--plate) 0);
+    padding: 1.4rem;
+    display: grid;
+    gap: 0.55rem;
+    align-content: start;
   }
-  .cell:hover { background: var(--surface); }
-  .cell:nth-child(3n+1) { border-left: 0; }
-  .cell:nth-child(-n+3) { border-top: 0; }
-  .cell .icon {
-    width: 2rem; height: 2rem;
-    display: flex; align-items: center; justify-content: center;
-    border: 1px solid var(--border-strong); border-radius: var(--radius);
-    color: var(--accent); margin-bottom: 1.125rem;
-    background: var(--accent-muted);
-    border-color: var(--accent-border);
+  .plate h3 {
+    font: 700 0.95rem/1.3 var(--mono);
+    font-stretch: 85%;
   }
-  .cell .icon svg { width: 1rem; height: 1rem; }
-  .cell h3 { font-size: 0.9375rem; font-weight: 600; margin-bottom: 0.375rem; }
-  .cell p { font-size: 0.8125rem; color: var(--text-2); }
-  .cell .tag {
-    display: inline-block; margin-top: 0.875rem;
-    font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.08em;
-    color: var(--text-3); border: 1px solid var(--border); border-radius: 4px;
-    padding: 0.125rem 0.4375rem;
-  }
-  @media (max-width: 900px) {
-    .grid { grid-template-columns: 1fr 1fr; }
-    .cell:nth-child(3n+1) { border-left: 1px solid var(--border); }
-    .cell:nth-child(odd) { border-left: 0; }
-    .cell:nth-child(-n+3) { border-top: 1px solid var(--border); }
-    .cell:nth-child(-n+2) { border-top: 0; }
-  }
-  @media (max-width: 560px) {
-    .grid { grid-template-columns: 1fr; }
-    .cell { border-left: 0 !important; border-top: 1px solid var(--border) !important; }
-    .cell:first-child { border-top: 0 !important; }
+  .plate p { color: var(--soft); font-size: 0.875rem; }
+  .plate .tag {
+    justify-self: start;
+    margin-top: 0.3rem;
+    padding: 0.15rem 0.45rem;
+    background: var(--well);
+    color: var(--lamp);
+    font: 600 0.72rem/1.3 var(--mono);
   }
 
   /* architecture */
   .arch {
-    border: 1px solid var(--border); border-radius: var(--radius-lg);
-    background: var(--bg-panel);
-    padding: 2rem;
+    background: var(--well);
+    border: 1px solid var(--line);
+    padding: 1.5rem;
     overflow-x: auto;
   }
   .arch pre {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
+    font-size: 0.82rem;
     line-height: 1.75;
-    color: var(--text-2);
-    min-width: 40rem;
+    color: var(--soft);
   }
-  .arch .hl { color: var(--accent); }
-  .arch .dim { color: var(--text-3); }
-  .arch .fg { color: var(--text-1); }
+  .arch b { color: var(--lamp); font-weight: 600; }
 
   /* screenshots */
-  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
-  .shot-card {
-    border: 1px solid var(--border); border-radius: var(--radius-lg);
-    overflow: hidden; background: var(--bg-panel);
-    transition: border-color 0.15s;
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 1.25rem;
   }
-  .shot-card:hover { border-color: var(--border-strong); }
-  .shot-card img { display: block; width: 100%; border-bottom: 1px solid var(--border); }
-  .shot-card figcaption {
-    display: flex; align-items: baseline; justify-content: space-between;
-    padding: 0.875rem 1.125rem;
+  .shot {
+    background: linear-gradient(225deg, transparent 12px, var(--plate) 0);
+    padding: 0.75rem;
+    display: grid;
+    gap: 0.65rem;
   }
-  .shot-card figcaption b { font-size: 0.8125rem; font-weight: 600; }
-  .shot-card figcaption span { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--text-3); }
-  @media (max-width: 720px) { .shots { grid-template-columns: 1fr; } }
+  .shot img { width: 100%; display: block; border: 1px solid var(--line); }
+  .shot figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0 0.25rem 0.25rem;
+  }
+  .shot b { font: 700 0.85rem/1.2 var(--mono); }
+  .shot span { font: 400 0.75rem/1.2 var(--mono); color: var(--soft); }
 
   /* ecosystem */
-  .eco { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
-  .eco-card {
-    border: 1px solid var(--border); border-radius: var(--radius-lg);
-    background: var(--bg-panel); padding: 1.75rem;
+  .eco {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
   }
-  .eco-card h3 { font-size: 0.9375rem; font-weight: 600; margin-bottom: 0.375rem; display: flex; align-items: center; gap: 0.5rem; }
-  .eco-card h3 svg { width: 1rem; height: 1rem; color: var(--accent); }
-  .eco-card p { font-size: 0.8125rem; color: var(--text-2); margin-bottom: 1rem; }
-  .eco-card code.snip {
+  .eco code {
     display: block;
-    font-size: 0.75rem; color: var(--text-2);
-    background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
-    padding: 0.625rem 0.875rem;
-    overflow-x: auto; white-space: nowrap;
+    background: var(--well);
+    border: 1px solid var(--line);
+    padding: 0.6rem 0.75rem;
+    font-size: 0.76rem;
+    color: var(--text);
+    overflow-x: auto;
+    white-space: nowrap;
   }
-  .eco-card code.snip .p { color: var(--accent); }
-  @media (max-width: 720px) { .eco { grid-template-columns: 1fr; } }
-
-  /* final cta */
-  .cta { text-align: center; padding: 6rem 0; border-bottom: 1px solid var(--border); }
-  .cta h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 600; letter-spacing: -0.03em; margin-bottom: 0.75rem; }
-  .cta p { color: var(--text-2); margin-bottom: 2rem; }
 
   /* footer */
-  footer { padding: 2.5rem 0; }
-  .foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-  .foot .left { display: flex; align-items: center; gap: 0.625rem; font-size: 0.8125rem; color: var(--text-3); }
-  .foot .left img { width: 1.125rem; height: 1.125rem; border-radius: 4px; }
-  .foot .links { display: flex; gap: 1.5rem; font-size: 0.8125rem; color: var(--text-3); }
-  .foot .links a:hover { color: var(--text-1); }
+  footer {
+    padding: 2.5rem 0;
+    color: var(--soft);
+    font-size: 0.875rem;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .foot-brand { display: inline-flex; align-items: center; gap: 0.55rem; }
+  .foot-brand img { width: 1.25rem; height: 1.25rem; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+  .foot-links a:hover { color: var(--text); }
+
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .hero { padding: 3rem 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  }
 </style>
 </head>
 <body>
 
 <nav class="nav">
   <div class="wrap nav-inner">
-    <a class="nav-brand" href="#top">
-      <img src="primora.svg" alt="Primora logo">
-      Primora
+    <a class="brand" href="#top">
+      <img src="grille.svg" alt="Grille mark">
+      Grille
     </a>
     <div class="nav-links">
       <a href="#features">Features</a>
-      <a href="#screenshots">Screenshots</a>
+      <a href="#line">The Line</a>
+      <a href="#screenshots">Console</a>
       <a href="#stack">Stack</a>
       <a href="#ecosystem">Ecosystem</a>
-      <a class="nav-cta" href="https://github.com/Dvorinka/Primora" rel="noopener">
-        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-        GitHub
-      </a>
+      <a class="btn btn-plain" href="https://github.com/Dvorinka/Primora" rel="noopener">GitHub</a>
     </div>
   </div>
 </nav>
 
+<div class="cipher-strip" aria-hidden="true">
+  <div class="cipher-rows" id="cipher-rows"></div>
+</div>
+
 <header class="hero" id="top">
-  <div class="wrap hero-inner">
-    <span class="eyebrow"><span class="dot"></span>self-hosted &middot; MIT licensed</span>
-    <h1>Your backend, <em>your hardware</em>.</h1>
-    <p class="hero-sub">
-      Primora is a self-hosted backend platform — auth, Postgres-backed APIs,
-      S3-style object storage, JSON collections, scoped API keys, and a full
-      audit log behind one dashboard. No hosted tier.
-    </p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#install">Get started</a>
-      <a class="btn btn-secondary" href="https://github.com/Dvorinka/Primora" rel="noopener">
-        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-        View on GitHub
-      </a>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker">self-hosted &middot; mit licensed &middot; agent-first</span>
+      <h1>Cut windows for your <span class="lit" id="hero-word">agents</span>.</h1>
+      <p class="lead">
+        A turning grille is a card with holes laid over ciphertext: only the letters you cut show through.
+        Grille runs your backend the same way - auth, databases, storage, functions, schedules, telemetry,
+        and an encrypted vault on your own hardware, where every person and agent key is scoped and signed.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#install">Self-host in one command</a>
+        <a class="btn btn-plain" href="#screenshots">Inspect the console</a>
+      </div>
+      <div class="install" id="install">
+        <span class="prompt">$</span>
+        <code id="install-cmd">curl -fsSL https://raw.githubusercontent.com/Dvorinka/Primora/master/install.sh | bash</code>
+        <button id="copy-btn" type="button">Copy</button>
+      </div>
     </div>
-    <div class="install" id="install">
-      <span class="prompt">$</span>
-      <code id="install-cmd">curl -fsSL https://raw.githubusercontent.com/Dvorinka/Primora/master/install.sh | bash</code>
-      <button id="copy-btn" type="button" aria-label="Copy install command">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span>copy</span>
+
+    <div class="grille-wrap">
+      <button type="button" class="grille" id="grille-btn" aria-label="Turning grille. Press to rotate.">
+        <span class="grille-letters" id="grille-letters" aria-hidden="true"></span>
+        <svg class="grille-card" id="grille-card" viewBox="-3 -3 86 86" aria-hidden="true">
+          <path id="grille-path" fill-rule="evenodd"></path>
+        </svg>
       </button>
+      <p class="grille-caption" id="grille-caption">YOUR DATA STAYS PUT</p>
+      <p class="grille-hint">Click the 8x8 Fleissner grille to rotate 90 degrees.</p>
     </div>
   </div>
 </header>
 
-<div class="shot-section">
+<section class="block" id="line">
   <div class="wrap">
-    <figure class="shot">
-      <div class="shot-bar">
-        <span class="led"></span><span class="led"></span><span class="led"></span>
-        <span class="url">http://localhost</span>
+    <div class="section-head">
+      <span class="kicker">command surface</span>
+      <h2>The Line tells you what it will do first.</h2>
+      <p>Every console page carries a deterministic command line (Ctrl+K). No model guesses behind your back, and nothing typed into the Line can delete.</p>
+    </div>
+    <div class="line-demo">
+      <div class="line-bar">
+        <input id="line-input" type="text" value="key ci-deploy write" aria-label="Try a Grille Line command" spellcheck="false" autocomplete="off">
+        <output class="line-out" id="line-output">Cut a key named "ci-deploy" with write access</output>
       </div>
-      <img src="screenshots/overview.png" alt="Primora project overview dashboard" loading="eager">
-    </figure>
+      <div class="line-chips">
+        <button type="button" data-cmd="key ci-deploy write">key ci-deploy write</button>
+        <button type="button" data-cmd="seal STRIPE_SECRET">seal STRIPE_SECRET</button>
+        <button type="button" data-cmd="create bucket avatars public">create bucket avatars public</button>
+        <button type="button" data-cmd="publish custom.deploy.done">publish custom.deploy.done</button>
+        <button type="button" data-cmd="delete bucket avatars">delete bucket avatars</button>
+      </div>
+    </div>
   </div>
-</div>
+</section>
 
 <section class="block">
   <div class="wrap">
-    <div class="facts">
-      <div class="fact"><div class="v"><em>1</em> cmd</div><div class="k">install — Docker Compose up</div></div>
-      <div class="fact"><div class="v"><em>0</em> hosted tiers</div><div class="k">data never leaves the box</div></div>
-      <div class="fact"><div class="v">MIT</div><div class="k">open source license</div></div>
-      <div class="fact"><div class="v"><em>100%</em> audit</div><div class="k">every mutation logged</div></div>
-    </div>
+    <figure class="hero-shot">
+      <img src="screenshots/overview.png" alt="Grille overview dashboard showing needs list and 24-hour activity heatmap">
+    </figure>
   </div>
 </section>
 
 <section class="block" id="features">
   <div class="wrap">
     <div class="section-head">
-      <span class="kicker">// features</span>
-      <h2>Everything a backend needs. Nothing it doesn't.</h2>
-      <p>Inspired by the UX of Appwrite and Supabase — rebuilt as a single self-hosted stack you own outright.</p>
+      <span class="kicker">platform surface</span>
+      <h2>Every backend primitive, one control plane.</h2>
+      <p>Built on Go, Gin, Postgres, DragonflyDB, Better Auth, and SolidJS. OpenAPI drives the CLI, MCP server, and dashboard from a single contract.</p>
     </div>
     <div class="grid">
-      <div class="cell">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
-        <h3>Organizations &amp; projects</h3>
-        <p>Workspaces with scoped org and project roles. Invite members by link, assign owner/admin/developer.</p>
-        <span class="tag">rbac</span>
-      </div>
-      <div class="cell">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-        <h3>Auth</h3>
-        <p>Email/password via Better Auth, optional GitHub, Google, Discord and Microsoft OAuth. JWTs verified against JWKS.</p>
-        <span class="tag">better-auth + jwks</span>
-      </div>
-      <div class="cell">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></svg></div>
-        <h3>Object storage</h3>
-        <p>S3-style buckets on your own filesystem, public or private. Upload, move, rename, inline preview.</p>
-        <span class="tag">local fs</span>
-      </div>
-      <div class="cell">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg></div>
-        <h3>Collections</h3>
-        <p>Schema-flexible JSON documents stored in Postgres JSONB. Query, create and update without migrations.</p>
+      <article class="plate">
+        <h3>Agents &amp; Scoped Keys</h3>
+        <p>Mint least-privilege <code>prm_*</code> keys across ingest, read, write, and admin windows. Generate ready-to-paste setup prompts for coding agents.</p>
+        <span class="tag">prm_* windows</span>
+      </article>
+      <article class="plate">
+        <h3>Secrets Vault &amp; Logins</h3>
+        <p>AES-256-GCM project secrets and stable-id app logins, plus an Argon2id/XChaCha20 local vault shared by the CLI and desktop app. Every reveal logs.</p>
+        <span class="tag">audit-logged reveal</span>
+      </article>
+      <article class="plate">
+        <h3>Databases (DBX) &amp; Transfer</h3>
+        <p>Browse schemas, inspect columns, view FK graphs, run SQL or Redis commands, and transfer query results between saved connections server-side.</p>
+        <span class="tag">90+ drivers</span>
+      </article>
+      <article class="plate">
+        <h3>Object Storage</h3>
+        <p>Public and private buckets on local disk or any S3-compatible store. Inline previews, move/copy, and short-lived SigV4 presigned URLs.</p>
+        <span class="tag">local + s3 presign</span>
+      </article>
+      <article class="plate">
+        <h3>JSON Collections</h3>
+        <p>Schema-flexible Postgres JSONB collections with PostgREST-style filter and order queries (<code>status.eq.published</code>, <code>views.desc</code>).</p>
         <span class="tag">postgres jsonb</span>
-      </div>
-      <div class="cell">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21 2-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78Zm0 0L15.5 7.5m3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
-        <h3>Scoped API keys</h3>
-        <p><code class="mono">prm_&lt;prefix&gt;_&lt;secret&gt;</code> credentials, shown once at creation. Revocable, rate-limited per key.</p>
-        <span class="tag">prm_*</span>
-      </div>
-      <div class="cell">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
-        <h3>Audit log</h3>
-        <p>Every mutating request recorded — actor, action, target. Filterable in the UI, exportable as CSV or JSON.</p>
+      </article>
+      <article class="plate">
+        <h3>Functions</h3>
+        <p>Project-scoped JS/TS executed by Bun or Deno via host <code>exec</code> or ephemeral locked-down Docker containers. Trigger manually or by events.</p>
+        <span class="tag">exec / docker</span>
+      </article>
+      <article class="plate">
+        <h3>Schedules &amp; Live Events</h3>
+        <p>Plain-language cron picker with <code>secret://NAME</code> payload resolution, HA advisory-lock leadership, SSE stream, presence counts, and custom events.</p>
+        <span class="tag">ha scheduler + sse</span>
+      </article>
+      <article class="plate">
+        <h3>Connections &amp; Alerts</h3>
+        <p>Rybbit analytics connectors, HMAC-signed outbound webhooks with wildcard filters, transition-based alert rules, and public inbound hooks.</p>
+        <span class="tag">hmac-sha256</span>
+      </article>
+      <article class="plate">
+        <h3>Telemetry &amp; Audit</h3>
+        <p>Grouped error issues, latency percentiles (avg/p50/p95/max), heartbeats, deploy markers, and an actor-attributed audit log with CSV/JSON export.</p>
         <span class="tag">csv / json export</span>
-      </div>
-      <div class="cell">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg></div>
-        <h3>Automation</h3>
-        <p>Scheduled jobs and live event streams. Webhooks and connectors push project events to external systems.</p>
-        <span class="tag">schedules + webhooks</span>
-      </div>
-      <div class="cell">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
-        <h3>Instance admin</h3>
-        <p>Sign-up policy, mail transport, and rate limits managed in-app — no restart, secrets stored AES-256-GCM.</p>
-        <span class="tag">settings → instance</span>
-      </div>
-      <div class="cell">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></div>
-        <h3>Demo mode</h3>
-        <p>Fully client-side seeded workspace — append <code class="mono">?demo=true</code> to the URL, no sign-up required.</p>
-        <span class="tag">?demo=true</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="block" id="stack">
-  <div class="wrap">
-    <div class="section-head">
-      <span class="kicker">// stack</span>
-      <h2>Boring on purpose.</h2>
-      <p>One Postgres, one API, one process boundary per concern. Everything ships in Docker Compose.</p>
-    </div>
-    <div class="arch">
-<pre><span class="fg">Browser</span> <span class="dim">──▶</span> <span class="fg">Nginx</span> <span class="dim">──┬──▶</span> <span class="hl">Frontend</span>       <span class="dim">SolidJS + Vite</span>
-                    <span class="dim">├──▶</span> <span class="hl">Auth</span>           <span class="dim">Better Auth + Hono</span>
-                    <span class="dim">└──▶</span> <span class="hl">API</span>            <span class="dim">Go + Gin</span>
-                            <span class="dim">│</span>
-                            <span class="dim">├──▶</span> <span class="fg">PostgreSQL</span>   <span class="dim">primary datastore</span>
-                            <span class="dim">├──▶</span> <span class="fg">DragonflyDB</span>  <span class="dim">cache + rate limits</span>
-                            <span class="dim">└──▶</span> <span class="fg">Local FS</span>     <span class="dim">object storage</span></pre>
+      </article>
     </div>
   </div>
 </section>
@@ -524,35 +577,68 @@
 <section class="block" id="screenshots">
   <div class="wrap">
     <div class="section-head">
-      <span class="kicker">// screenshots</span>
-      <h2>The console, as shipped.</h2>
-      <p>Real UI, no mockups. Every screen is dark-first, hairline-divided, and keyboard-driven.</p>
+      <span class="kicker">console</span>
+      <h2>Designed like a cipher plate, built for speed.</h2>
+      <p>Zero decorative clutter. Dark bottle-green ground with full light mode, chamfered plates, Martian Mono headings, and keyboard chords (<code>g</code> + letter).</p>
     </div>
     <div class="shots">
-      <figure class="shot-card">
-        <img src="screenshots/storage.png" alt="Object storage buckets and files" loading="lazy">
-        <figcaption><b>Storage</b><span>buckets / objects</span></figcaption>
+      <figure class="shot">
+        <img src="screenshots/signin.png" alt="Grille sign-in screen with turning grille" loading="lazy">
+        <figcaption><b>Sign in</b><span>turning grille</span></figcaption>
       </figure>
-      <figure class="shot-card">
-        <img src="screenshots/collections.png" alt="JSON document collections" loading="lazy">
-        <figcaption><b>Collections</b><span>jsonb documents</span></figcaption>
+      <figure class="shot">
+        <img src="screenshots/agents.png" alt="Grille agents and scoped API keys" loading="lazy">
+        <figcaption><b>Agents</b><span>scoped windows</span></figcaption>
       </figure>
-      <figure class="shot-card">
-        <img src="screenshots/telemetry.png" alt="Telemetry and component health" loading="lazy">
-        <figcaption><b>Telemetry</b><span>component health</span></figcaption>
+      <figure class="shot">
+        <img src="screenshots/vault.png" alt="Grille secrets and app logins vault" loading="lazy">
+        <figcaption><b>Vault</b><span>sealed secrets + logins</span></figcaption>
       </figure>
-      <figure class="shot-card">
-        <img src="screenshots/automation.png" alt="Scheduled automation jobs" loading="lazy">
-        <figcaption><b>Automation</b><span>schedules</span></figcaption>
+      <figure class="shot">
+        <img src="screenshots/databases.png" alt="Grille databases browser and SQL query view" loading="lazy">
+        <figcaption><b>Databases</b><span>dbx + graph + transfer</span></figcaption>
       </figure>
-      <figure class="shot-card">
-        <img src="screenshots/automation-live.png" alt="Live automation events" loading="lazy">
-        <figcaption><b>Live events</b><span>real-time stream</span></figcaption>
+      <figure class="shot">
+        <img src="screenshots/storage.png" alt="Grille object storage buckets and inspector" loading="lazy">
+        <figcaption><b>Storage</b><span>local + s3 presign</span></figcaption>
       </figure>
-      <figure class="shot-card">
-        <img src="screenshots/audit.png" alt="Audit log with export" loading="lazy">
-        <figcaption><b>Audit log</b><span>csv / json export</span></figcaption>
+      <figure class="shot">
+        <img src="screenshots/collections.png" alt="Grille collections and document queries" loading="lazy">
+        <figcaption><b>Collections</b><span>filter + order</span></figcaption>
       </figure>
+      <figure class="shot">
+        <img src="screenshots/telemetry.png" alt="Grille telemetry health and error groups" loading="lazy">
+        <figcaption><b>Telemetry</b><span>issues + metrics</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/automation.png" alt="Grille schedules and live event stream" loading="lazy">
+        <figcaption><b>Schedules</b><span>cron + presence</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/audit.png" alt="Grille actor-attributed audit log" loading="lazy">
+        <figcaption><b>Audit</b><span>people + agent keys</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="stack">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">architecture</span>
+      <h2>Small, explicit boundaries.</h2>
+      <p>Single Docker Compose stack. Drop-in backwards compatibility keeps existing installs, headers, and local vaults working across the upgrade.</p>
+    </div>
+    <div class="arch">
+<pre>Browser / CLI / MCP --&gt; Nginx --+--&gt; <b>Frontend</b>     SolidJS + Vite + Tailwind v4
+                                +--&gt; <b>Auth</b>         Better Auth + Hono (JWKS)
+                                +--&gt; <b>API</b>          Go + Gin + sqlc + goose
+                                        |
+                                        +--&gt; <b>PostgreSQL</b>   primary store + advisory locks
+                                        +--&gt; <b>DragonflyDB</b>  cache + rate limits
+                                        +--&gt; <b>Storage</b>      local disk or S3-compatible
+                                        +--&gt; <b>DBX</b>          persistent stdio subprocess
+                                        +--&gt; <b>Functions</b>    bun / deno (exec or docker)</pre>
     </div>
   </div>
 </section>
@@ -560,62 +646,164 @@
 <section class="block" id="ecosystem">
   <div class="wrap">
     <div class="section-head">
-      <span class="kicker">// ecosystem</span>
-      <h2>Beyond the browser.</h2>
-      <p>The same API powers a CLI, an MCP server, a desktop shell, and an installable PWA.</p>
+      <span class="kicker">ecosystem</span>
+      <h2>Every surface speaks the same contract.</h2>
     </div>
     <div class="eco">
-      <div class="eco-card">
-        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg>CLI</h3>
-        <p><code class="mono">primora</code> manages orgs, projects, buckets, objects, keys, and audit from the terminal.</p>
-        <code class="snip"><span class="p">$</span> primora storage objects --bucket assets --limit 10</code>
-      </div>
-      <div class="eco-card">
-        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg>MCP server</h3>
-        <p>Exposes <code class="mono">primora_*</code> tools to MCP clients — drive the platform from an agent.</p>
-        <code class="snip">primora_list_projects · primora_upload_object · …</code>
-      </div>
-      <div class="eco-card">
-        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Desktop</h3>
-        <p>Tauri 2 shell that connects to your deployment, with tray presence and native notifications.</p>
-        <code class="snip">apps/desktop · tauri 2</code>
-      </div>
-      <div class="eco-card">
-        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>PWA</h3>
-        <p>The dashboard installs on mobile and desktop browsers — same console, native frame.</p>
-        <code class="snip">installable · offline-aware shell</code>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="cta">
-  <div class="wrap">
-    <h2>Run it on your own box.</h2>
-    <p>Docker with the Compose plugin is the only prerequisite. Up in one command.</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#install">Install Primora</a>
-      <a class="btn btn-secondary" href="https://github.com/Dvorinka/Primora/releases" rel="noopener">Releases</a>
+      <article class="plate">
+        <h3>CLI (<code>grille</code>)</h3>
+        <p>Manage projects, storage, documents, schedules, local/project vaults, and wrap agents with the credential broker.</p>
+        <code>grille login --url https://host --api-key "$GRILLE_API_KEY"</code>
+      </article>
+      <article class="plate">
+        <h3>MCP Server (<code>@grille/mcp</code>)</h3>
+        <p>Expose typed <code>grille_*</code> tools to coding agents over stdio with strict allow-lists and audit-logged reads.</p>
+        <code>node apps/mcp/dist/server.js</code>
+      </article>
+      <article class="plate">
+        <h3>Desktop (Tauri 2)</h3>
+        <p>Thin native shell with system tray, signed auto-updates, and a local Secrets Vault window sharing the CLI vault file.</p>
+        <code>apps/desktop</code>
+      </article>
+      <article class="plate">
+        <h3>SDK &amp; PWA</h3>
+        <p>Installable dashboard plus <code>@grille/client</code> for queued telemetry ingest, SSE channels, presence, and custom events.</p>
+        <code>npm i @grille/client</code>
+      </article>
     </div>
   </div>
 </section>
 
 <footer>
   <div class="wrap foot">
-    <div class="left">
-      <img src="primora.svg" alt="">
-      <span>Primora — MIT licensed</span>
+    <div class="foot-brand">
+      <img src="grille.svg" alt="">
+      <span>Grille - MIT licensed</span>
     </div>
-    <div class="links">
+    <div class="foot-links">
       <a href="https://github.com/Dvorinka/Primora" rel="noopener">GitHub</a>
-      <a href="https://github.com/Dvorinka/Primora/blob/master/QUICK_START.md" rel="noopener">Docs</a>
-      <a href="https://github.com/Dvorinka/Primora/blob/master/CONTRIBUTING.md" rel="noopener">Contributing</a>
+      <a href="https://github.com/Dvorinka/Primora/blob/master/QUICK_START.md" rel="noopener">Quick Start</a>
+      <a href="https://github.com/Dvorinka/Primora/blob/master/DEPLOYMENT_GUIDE.md" rel="noopener">Deployment</a>
       <a href="https://github.com/Dvorinka/Primora/blob/master/SECURITY.md" rel="noopener">Security</a>
     </div>
   </div>
 </footer>
 
 <script>
+  const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Background cipher strip
+  const strip = document.getElementById("cipher-rows");
+  function buildRows() {
+    let lines = [];
+    for (let r = 0; r < 3; r++) {
+      let row = "";
+      for (let c = 0; c < 120; c++) row += GLYPHS[(r * 37 + c * 17) % GLYPHS.length];
+      lines.push(row);
+    }
+    strip.textContent = lines.join("\n");
+  }
+  buildRows();
+
+  // Real 8x8 Fleissner turning grille
+  const SIZE = 8;
+  const PHRASES = [
+    ["YOUR", "DATA", "STAYS", "PUT"],
+    ["AGENTS", "SEE", "WINDOWS"],
+    ["EACH", "READ", "IS", "LOGGED"],
+    ["ONE", "HOST", "RUNS", "IT", "ALL"],
+  ];
+  const turn = ([r, c], times = 1) => {
+    let p = [r, c];
+    for (let i = 0; i < times % 4; i++) p = [p[1], SIZE - 1 - p[0]];
+    return p;
+  };
+  const byReading = (a, b) => a[0] - b[0] || a[1] - b[1];
+  const cut = [1, 3, 0, 2, 2, 0, 3, 1, 0, 2, 1, 3, 3, 1, 2, 0];
+  const HOLES = cut.map((t, i) => turn([Math.floor(i / 4), i % 4], t)).sort(byReading);
+  const letters = new Array(SIZE * SIZE).fill("");
+  PHRASES.forEach((words, t) => {
+    const plain = words.join("");
+    HOLES.map((cell) => turn(cell, t)).sort(byReading).forEach(([r, c], i) => {
+      letters[r * SIZE + c] = plain[i];
+    });
+  });
+
+  const lettersEl = document.getElementById("grille-letters");
+  letters.forEach((ch) => {
+    const s = document.createElement("span");
+    s.textContent = ch;
+    lettersEl.appendChild(s);
+  });
+
+  const isHole = (i) => HOLES.some(([r, c]) => r * SIZE + c === i);
+  const holePath = letters
+    .map((_, i) => i)
+    .filter(isHole)
+    .map((i) => `M${(i % SIZE) * 10 + 0.7} ${Math.floor(i / SIZE) * 10 + 0.7}h8.6v8.6h-8.6z`)
+    .join("");
+  document.getElementById("grille-path").setAttribute("d", `M-3 -3H74L83 6V83H-3Z${holePath}`);
+
+  let turns = 0;
+  const card = document.getElementById("grille-card");
+  const caption = document.getElementById("grille-caption");
+  const btn = document.getElementById("grille-btn");
+  function renderGrille() {
+    card.style.transform = `rotate(${turns * 90}deg)`;
+    const phrase = PHRASES[turns % 4].join(" ");
+    caption.textContent = phrase;
+    btn.setAttribute("aria-label", `Turning grille. It reads: ${phrase}. Press to turn it.`);
+  }
+  renderGrille();
+  let timer = reduced ? null : setInterval(() => { turns++; renderGrille(); }, 4200);
+  btn.addEventListener("click", () => {
+    if (timer) { clearInterval(timer); timer = null; }
+    turns++;
+    renderGrille();
+  });
+
+  // Subtle decipher on hero keyword
+  const heroWord = document.getElementById("hero-word");
+  if (!reduced) {
+    const target = heroWord.textContent;
+    let step = 0;
+    const iv = setInterval(() => {
+      step++;
+      const settled = Math.floor((step / 12) * target.length);
+      let out = target.slice(0, settled);
+      for (let i = settled; i < target.length; i++) out += GLYPHS[Math.floor(Math.random() * GLYPHS.length)].toLowerCase();
+      heroWord.textContent = out;
+      if (step >= 12) { heroWord.textContent = target; clearInterval(iv); }
+    }, 35);
+  }
+
+  // Interactive Line preview
+  const lineInput = document.getElementById("line-input");
+  const lineOutput = document.getElementById("line-output");
+  function explainLine(raw) {
+    const t = raw.trim();
+    if (!t) return "Type a command to preview its plan.";
+    if (/^(delete|drop|revoke|rm)\b/i.test(t)) return "Refused: nothing typed into the Line can delete.";
+    const k = /^key\s+(\S+)(?:\s+(ingest|read|write|admin))?$/i.exec(t);
+    if (k) return `Cut a key named "${k[1]}" with ${(k[2] || "read").toLowerCase()} access`;
+    const s = /^seal\s+([A-Za-z_][A-Za-z0-9_]*)$/i.exec(t);
+    if (s) return `Open the vault form for ${s[1]} (value stays hidden)`;
+    const b = /^create\s+bucket\s+(.+?)(?:\s+(public|private))?$/i.exec(t);
+    if (b) return `Create the ${(b[2] || "private").toLowerCase()} bucket "${b[1]}"`;
+    const p = /^publish\s+(custom\.[A-Za-z0-9._-]+)$/i.exec(t);
+    if (p) return `Publish custom event ${p[1]}`;
+    return "Try: key, seal, create bucket, or publish custom.*";
+  }
+  lineInput.addEventListener("input", () => { lineOutput.textContent = explainLine(lineInput.value); });
+  document.querySelectorAll(".line-chips button").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      lineInput.value = chip.getAttribute("data-cmd") || "";
+      lineOutput.textContent = explainLine(lineInput.value);
+    });
+  });
+
+  // Copy install command
   document.getElementById("copy-btn").addEventListener("click", async function () {
     const cmd = document.getElementById("install-cmd").textContent;
     try {
@@ -629,11 +817,8 @@
       ta.remove();
     }
     this.classList.add("copied");
-    this.querySelector("span").textContent = "copied";
-    setTimeout(() => {
-      this.classList.remove("copied");
-      this.querySelector("span").textContent = "copy";
-    }, 1600);
+    this.textContent = "Copied";
+    setTimeout(() => { this.classList.remove("copied"); this.textContent = "Copy"; }, 1600);
   });
 </script>
 

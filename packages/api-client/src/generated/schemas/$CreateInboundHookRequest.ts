@@ -21,7 +21,7 @@ export const $CreateInboundHookRequest = {
         },
         secret: {
             type: 'string',
-            description: `Optional — stored encrypted; callers must then sign bodies with X-Primora-Signature.`,
+            description: `Optional — stored encrypted; callers must then sign bodies with X-Grille-Signature.`,
         },
         enabled: {
             type: 'boolean',

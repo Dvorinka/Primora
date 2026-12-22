@@ -247,12 +247,17 @@ export class ProjectsService {
         projectId,
         q,
         action,
+        actorType,
         limit = 50,
         offset,
     }: {
         projectId: string,
         q?: string,
         action?: string,
+        /**
+         * Only entries made by people (user) or by project keys (api_key).
+         */
+        actorType?: 'user' | 'api_key',
         limit?: number,
         offset?: number,
     }): CancelablePromise<AuditLogListResponse> {
@@ -265,6 +270,7 @@ export class ProjectsService {
             query: {
                 'q': q,
                 'action': action,
+                'actor_type': actorType,
                 'limit': limit,
                 'offset': offset,
             },

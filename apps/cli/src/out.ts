@@ -36,7 +36,7 @@ export function fail(error: unknown): never {
   // undici TypeError "fetch failed" — the useful part is the cause code.
   if (message === "fetch failed" || message.startsWith("fetch failed")) {
     const code = err?.cause?.code;
-    message = `could not reach the instance${code ? ` (${code})` : ""} — check \`primora context\` and that it is running`;
+    message = `could not reach the instance${code ? ` (${code})` : ""} — check \`grille context\` and that it is running`;
   }
   // generated client throws ApiError with a parsed body
   const body = err?.body as { error?: { message?: string } } | undefined;

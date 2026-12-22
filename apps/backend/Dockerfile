@@ -8,7 +8,7 @@ COPY apps/backend/go.mod apps/backend/go.sum ./
 RUN go mod download
 
 COPY apps/backend ./
-RUN CGO_ENABLED=0 go build -o /primora-backend ./cmd/server
+RUN CGO_ENABLED=0 go build -o /grille-backend ./cmd/server
 
 # glibc base — the DBX MCP binary does not run on musl.
 FROM debian:bookworm-slim
@@ -37,10 +37,10 @@ RUN apt-get update \
 # Functions runtime — bun static binary from the official image (multi-arch).
 COPY --from=oven/bun:1.3.14 /usr/local/bin/bun /usr/local/bin/bun
 
-COPY --from=builder /primora-backend /usr/local/bin/primora-backend
+COPY --from=builder /grille-backend /usr/local/bin/grille-backend
 COPY --from=builder /app/db ./db
 COPY --from=builder /app/openapi ./openapi
 
 EXPOSE 8080
 
-CMD ["primora-backend"]
+CMD ["grille-backend"]

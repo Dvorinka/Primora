@@ -22,12 +22,12 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	db "github.com/tdvorak/primora/apps/backend/internal/database/db"
-	"github.com/tdvorak/primora/apps/backend/internal/dbx"
-	"github.com/tdvorak/primora/apps/backend/internal/models"
-	"github.com/tdvorak/primora/apps/backend/internal/repositories"
-	"github.com/tdvorak/primora/apps/backend/internal/secrets"
-	"github.com/tdvorak/primora/apps/backend/internal/storage"
+	db "github.com/tdvorak/grille/apps/backend/internal/database/db"
+	"github.com/tdvorak/grille/apps/backend/internal/dbx"
+	"github.com/tdvorak/grille/apps/backend/internal/models"
+	"github.com/tdvorak/grille/apps/backend/internal/repositories"
+	"github.com/tdvorak/grille/apps/backend/internal/secrets"
+	"github.com/tdvorak/grille/apps/backend/internal/storage"
 )
 
 type PlatformService struct {
@@ -1093,7 +1093,7 @@ func (s *PlatformService) CreateInvitation(ctx context.Context, actor *models.Ac
 		inviteProject = &id
 	}
 	if err := s.sendTemplatedEmail(ctx, inviteProject, "invitation", invitation.Email, map[string]string{
-		"organization": "Primora",
+		"organization": "Grille",
 		"invite_url":   inviteURL,
 	}); err != nil {
 		return nil, err
@@ -1268,7 +1268,7 @@ func (s *PlatformService) CreateAPIKey(ctx context.Context, actor *models.Actor,
 		return nil, fmt.Errorf("generate api key secret: %w", err)
 	}
 	scopes := normalizeAPIKeyScopes(input.Scopes)
-	prefix := "prm_" + prefixSuffix
+	prefix := "grl_" + prefixSuffix
 	rawKey := prefix + "_" + keySuffix
 	secretHash := sha256.Sum256([]byte(rawKey))
 	row, err := s.repo.Queries().CreateAPIKey(ctx, db.CreateAPIKeyParams{
@@ -1707,7 +1707,7 @@ func (s *PlatformService) CopyObject(ctx context.Context, actor *models.Actor, b
 	if err != nil {
 		return db.CoreBucketObject{}, err
 	}
-	defer sourceFile.Close()
+	defer func() { _ = sourceFile.Close() }()
 	stored, err := s.store.Put(ctx, destinationBucketID.String(), newObjectKey, sourceFile)
 	if err != nil {
 		return db.CoreBucketObject{}, err
@@ -1781,18 +1781,20 @@ func (s *PlatformService) ListAuditLogs(
 	projectID uuid.UUID,
 	query string,
 	action string,
+	actorType string,
 	limit,
 	offset int32,
-) ([]db.CoreAuditLog, error) {
+) ([]db.ListAuditLogsForProjectRow, error) {
 	if err := s.requireProjectRole(ctx, actor, projectID, "admin"); err != nil {
 		return nil, err
 	}
 	return s.repo.Queries().ListAuditLogsForProject(ctx, db.ListAuditLogsForProjectParams{
-		ProjectID: pgtype.UUID{Bytes: projectID, Valid: true},
-		Btrim:     query,
-		Btrim_2:   action,
-		Limit:     limit,
-		Offset:    offset,
+		ProjectID:    pgtype.UUID{Bytes: projectID, Valid: true},
+		Search:       query,
+		ActionPrefix: action,
+		ActorType:    actorType,
+		RowLimit:     limit,
+		RowOffset:    offset,
 	})
 }
 
@@ -1802,14 +1804,16 @@ func (s *PlatformService) CountAuditLogs(
 	projectID uuid.UUID,
 	query string,
 	action string,
+	actorType string,
 ) (int64, error) {
 	if err := s.requireProjectRole(ctx, actor, projectID, "admin"); err != nil {
 		return 0, err
 	}
 	return s.repo.Queries().CountAuditLogsForProject(ctx, db.CountAuditLogsForProjectParams{
-		ProjectID: pgtype.UUID{Bytes: projectID, Valid: true},
-		Btrim:     query,
-		Btrim_2:   action,
+		ProjectID:    pgtype.UUID{Bytes: projectID, Valid: true},
+		Search:       query,
+		ActionPrefix: action,
+		ActorType:    actorType,
 	})
 }
 

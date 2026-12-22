@@ -3,6 +3,21 @@
   box-sizing: border-box;
 }
 
+:root {
+  --ground: #0e231e;
+  --plate: #14302a;
+  --raised: #1d4038;
+  --line: #2a5246;
+  --text: #eef4e6;
+  --soft: #a6c6b6;
+  --lamp: #ffd76a;
+  --on-lamp: #17241c;
+  --signal: #6fe0a0;
+  --alarm: #ff8a6c;
+  --well: #0a1b17;
+  --mono: ui-monospace, "Martian Mono", "SF Mono", Menlo, monospace;
+}
+
 html,
 body {
   height: 100%;
@@ -11,42 +26,35 @@ body {
 body {
   display: grid;
   place-items: center;
-  background: #0b0d11;
-  color: #e7e7ea;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+  background: var(--ground);
+  color: var(--text);
+  font-family: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
 .card {
-  width: min(24rem, calc(100vw - 3rem));
+  width: min(25rem, calc(100vw - 3rem));
   padding: 2.5rem 2rem;
-  background: #14161b;
-  border: 1px solid #26292f;
-  border-radius: 14px;
+  background: linear-gradient(225deg, transparent 14px, var(--plate) 0);
   text-align: center;
 }
 
 .logo {
   width: 56px;
   height: 56px;
-  border-radius: 12px;
   margin-bottom: 1rem;
 }
 
 h1 {
+  font-family: var(--mono);
   font-size: 1.4rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 .sub {
-  margin-top: 0.4rem;
-  color: #9a9aa3;
+  margin-top: 0.45rem;
+  color: var(--soft);
   font-size: 0.9rem;
 }
 
@@ -59,43 +67,47 @@ form {
 
 input {
   padding: 0.65rem 0.8rem;
-  background: #0b0d11;
-  border: 1px solid #2e3239;
-  border-radius: 8px;
+  background: var(--well);
+  border: 1px solid var(--line);
   color: inherit;
   font-size: 0.95rem;
   outline: none;
 }
 
 input:focus {
-  border-color: #f4693a;
+  border-color: var(--lamp);
+  outline: 2px solid var(--lamp);
+  outline-offset: -1px;
 }
 
 button {
-  padding: 0.65rem 0.8rem;
-  background: #f4693a;
+  padding: 0.65rem 0.9rem;
+  background: linear-gradient(225deg, transparent 7px, var(--lamp) 0);
   border: none;
-  border-radius: 8px;
-  color: #fff;
+  color: var(--on-lamp);
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
+button:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
 button:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: default;
 }
 
 .err {
   margin-top: 0.9rem;
-  color: #ef6b6b;
+  color: var(--alarm);
   font-size: 0.85rem;
 }
 
 .hint {
-  margin-top: 1.5rem;
-  color: #6d6d76;
+  margin-top: 1.4rem;
+  color: var(--soft);
   font-size: 0.78rem;
   line-height: 1.5;
 }
@@ -112,8 +124,8 @@ body.vault {
   align-items: center;
   justify-content: space-between;
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid #26292f;
-  background: #101216;
+  border-bottom: 1px solid var(--line);
+  background: var(--plate);
   position: sticky;
   top: 0;
 }
@@ -128,18 +140,17 @@ body.vault {
 .brand img {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
 }
 
 .brand h1 {
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .bar-sub {
   font-size: 0.72rem;
-  color: #6d6d76;
-  font-family: ui-monospace, monospace;
+  color: var(--soft);
+  font-family: var(--mono);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -154,21 +165,19 @@ body.vault {
 
 .pill {
   font-size: 0.75rem;
-  font-family: ui-monospace, monospace;
-  color: #6d6d76;
+  font-family: var(--mono);
+  color: var(--soft);
   padding: 0.25rem 0.6rem;
-  border: 1px solid #26292f;
-  border-radius: 999px;
+  background: var(--well);
   white-space: nowrap;
 }
 
 .pill.ok {
-  color: #34d399;
-  border-color: #1e3a2f;
+  color: var(--signal);
 }
 
 .pill.warn {
-  color: #9a9aa3;
+  color: var(--soft);
 }
 
 .view {
@@ -179,9 +188,7 @@ body.vault {
 }
 
 .vcard {
-  background: #14161b;
-  border: 1px solid #26292f;
-  border-radius: 14px;
+  background: linear-gradient(225deg, transparent 12px, var(--plate) 0);
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -189,16 +196,15 @@ body.vault {
 }
 
 .vcard h2 {
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 .vcard select {
   padding: 0.65rem 0.8rem;
-  background: #0b0d11;
-  border: 1px solid #2e3239;
-  border-radius: 8px;
+  background: var(--well);
+  border: 1px solid var(--line);
   color: inherit;
   font-size: 0.9rem;
   outline: none;
@@ -212,18 +218,16 @@ body.vault {
 
 .vtable th {
   text-align: left;
-  color: #6d6d76;
+  color: var(--soft);
   font-weight: 500;
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 0.75rem;
   padding: 0.4rem 0.5rem;
-  border-bottom: 1px solid #26292f;
+  border-bottom: 1px solid var(--line);
 }
 
 .vtable td {
   padding: 0.55rem 0.5rem;
-  border-bottom: 1px solid #1e2025;
+  border-bottom: 1px solid var(--line);
   vertical-align: middle;
 }
 
@@ -232,12 +236,12 @@ body.vault {
 }
 
 .mono {
-  font-family: ui-monospace, monospace;
+  font-family: var(--mono);
   font-size: 0.82rem;
 }
 
 .dimcell {
-  color: #9a9aa3;
+  color: var(--soft);
   max-width: 12rem;
   white-space: nowrap;
   overflow: hidden;
@@ -251,26 +255,25 @@ body.vault {
 }
 
 .ghost {
-  background: transparent;
-  border: 1px solid #2e3239;
-  color: #c9c9cf;
-  font-weight: 500;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-weight: 600;
 }
 
 .ghost:hover {
-  border-color: #f4693a;
-  color: #fff;
+  border-color: var(--lamp);
+  color: var(--lamp);
 }
 
 .ghost.sm {
   padding: 0.25rem 0.55rem;
   font-size: 0.75rem;
-  border-radius: 6px;
 }
 
 .danger:hover {
-  border-color: #ef6b6b;
-  color: #ef6b6b;
+  border-color: var(--alarm);
+  color: var(--alarm);
 }
 
 .vform {
@@ -294,27 +297,24 @@ body.vault {
 }
 
 .codeblock {
-  background: #0b0d11;
-  border: 1px solid #26292f;
-  border-radius: 8px;
+  background: var(--well);
+  border: 1px solid var(--line);
   padding: 0.8rem 1rem;
-  font-family: ui-monospace, monospace;
+  font-family: var(--mono);
   font-size: 0.82rem;
-  color: #e7e7ea;
+  color: var(--text);
   line-height: 1.6;
 }
 
 .vlink {
-  color: #f4693a;
+  color: var(--lamp);
   cursor: pointer;
   font-size: 0.8rem;
-}
-
-.vlink:hover {
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .dim {
-  color: #6d6d76;
+  color: var(--soft);
   font-size: 0.85rem;
 }

@@ -39,7 +39,7 @@ func TestLocalStorePutOpenDeleteRoundTrip(t *testing.T) {
 		t.Fatalf("new local store: %v", err)
 	}
 
-	content := []byte("hello primora")
+	content := []byte("hello grille")
 	put, err := store.Put(context.Background(), "bucket-a", "docs/hello.txt", bytes.NewReader(content))
 	if err != nil {
 		t.Fatalf("put object: %v", err)
@@ -56,7 +56,7 @@ func TestLocalStorePutOpenDeleteRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open object: %v", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	if filepath.Clean(path) != filepath.Clean(put.Path) {
 		t.Fatalf("path mismatch: got %s, want %s", path, put.Path)
 	}
@@ -131,7 +131,7 @@ func TestLocalStoreMoveObject(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open moved object: %v", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	data, err := io.ReadAll(file)
 	if err != nil {
 		t.Fatalf("read moved object: %v", err)
@@ -170,7 +170,7 @@ func TestLocalStoreMoveObjectAcrossBuckets(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open moved object: %v", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	data, err := io.ReadAll(file)
 	if err != nil {
 		t.Fatalf("read moved object: %v", err)

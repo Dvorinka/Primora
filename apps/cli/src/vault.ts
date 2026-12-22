@@ -18,12 +18,12 @@
 // ponytail: single credential slot, no duress/decoy, no Shamir — those are
 // coercion-resistance features, not a CLI secrets problem.
 import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { xchacha20poly1305 } from "@noble/ciphers/chacha.js";
 import { argon2id } from "@noble/hashes/argon2.js";
 
+import { configDir } from "./config.js";
 import { CliError } from "./http.js";
 
 export interface SecretEntry {
@@ -34,9 +34,21 @@ export interface SecretEntry {
   updated_at: string;
 }
 
+/** A website or app account. `app` is the stable id; `origin` is the current URL. */
+export interface LoginEntry {
+  username: string;
+  password: string;
+  origin?: string;
+  notes?: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface VaultData {
   v: 1;
   secrets: Record<string, SecretEntry>;
+  /** Absent in vaults written before logins existed. */
+  logins?: Record<string, LoginEntry>;
 }
 
 const MAGIC = "PRMVLT01";
@@ -50,15 +62,10 @@ const KDF = { m: 65536, t: 3, p: 4 } as const;
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
-export function configDir(): string {
-  return (
-    process.env.PRIMORA_CONFIG_DIR ??
-    join(process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config"), "primora")
-  );
-}
+export { configDir };
 
 export function vaultPath(): string {
-  return process.env.PRIMORA_VAULT ?? join(configDir(), "vault.bin");
+  return process.env.GRILLE_VAULT ?? join(configDir(), "vault.bin");
 }
 
 export function vaultExists(): boolean {
@@ -77,7 +84,7 @@ interface SessionFile {
 }
 
 function sessionPath(): string {
-  return process.env.PRIMORA_VAULT_SESSION ?? join(configDir(), "vault.session");
+  return process.env.GRILLE_VAULT_SESSION ?? join(configDir(), "vault.session");
 }
 
 /** Session key if one exists and is unexpired; expired files are removed. */
@@ -138,7 +145,7 @@ export function vaultHeader(): { m: number; t: number; p: number } | undefined {
   if (!existsSync(path)) return undefined;
   const buf = readFileSync(path);
   if (buf.length < HEADER_LEN || buf.subarray(0, 8).toString("latin1") !== MAGIC) {
-    throw new CliError(`Not a primora vault: ${path}`);
+    throw new CliError(`Not a grille vault: ${path}`);
   }
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   return { m: dv.getUint32(9, true), t: dv.getUint32(13, true), p: dv.getUint32(17, true) };
@@ -155,11 +162,11 @@ interface ParsedFile {
 function parseFile(): ParsedFile {
   const path = vaultPath();
   if (!existsSync(path)) {
-    throw new CliError("No vault found.", "Run `primora vault init` first.");
+    throw new CliError("No vault found.", "Run `grille vault init` first.");
   }
   const buf = readFileSync(path);
   if (buf.length < HEADER_LEN + 16 || buf.subarray(0, 8).toString("latin1") !== MAGIC) {
-    throw new CliError(`Not a primora vault: ${path}`);
+    throw new CliError(`Not a grille vault: ${path}`);
   }
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   if (dv.getUint8(8) !== KDF_ARGON2ID || dv.getUint8(21) !== AEAD_XCHACHA) {
@@ -189,7 +196,10 @@ function decrypt(f: ParsedFile, key: Uint8Array): VaultData {
   try {
     const plain = xchacha20poly1305(key, f.nonce, f.header).decrypt(f.buf.subarray(HEADER_LEN));
     const data = JSON.parse(dec.decode(plain)) as VaultData;
-    if (data.v !== 1 || typeof data.secrets !== "object") throw new Error("shape");
+    if (data.v !== 1 || typeof data.secrets !== "object" || data.secrets === null) throw new Error("shape");
+    // Old vaults have no logins map. Treat that as empty so the first save
+    // keeps every secret and just adds the field.
+    if (typeof data.logins !== "object" || data.logins === null) data.logins = {};
     return data;
   } catch {
     throw new CliError("Wrong password or corrupt vault.");
@@ -238,10 +248,10 @@ export function createVault(password: Uint8Array): void {
   if (existsSync(path)) {
     throw new CliError(
       `Vault already exists: ${path}`,
-      "Use `primora secrets:*` — or remove the file to start over.",
+      "Use `grille secrets:*` — or remove the file to start over.",
     );
   }
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const key = argon2id(password, salt, { ...KDF, dkLen: 32 });
-  saveVault({ data: { v: 1, secrets: {} }, key, salt, params: KDF });
+  saveVault({ data: { v: 1, secrets: {}, logins: {} }, key, salt, params: KDF });
 }

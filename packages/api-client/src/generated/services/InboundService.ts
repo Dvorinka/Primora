@@ -32,7 +32,7 @@ export class InboundService {
         });
     }
     /**
-     * Creates an inbound hook. `event` mode republishes bodies as `inbound.received` domain events; `job` mode triggers a scheduled-job run with the body as its payload. Set `secret` to require `X-Primora-Signature` (HMAC-SHA256 over the raw body).
+     * Creates an inbound hook. `event` mode republishes bodies as `inbound.received` domain events; `job` mode triggers a scheduled-job run with the body as its payload. Set `secret` to require `X-Grille-Signature` (HMAC-SHA256 over the raw body).
      * @returns InboundHook Inbound hook created
      * @throws ApiError
      */
@@ -82,17 +82,17 @@ export class InboundService {
         });
     }
     /**
-     * Public ingest endpoint — the URL token is the credential. Body must be JSON (max 256 KiB); sign with X-Primora-Signature when the hook has a secret.
+     * Public ingest endpoint — the URL token is the credential. Body must be JSON (max 256 KiB); sign with X-Grille-Signature when the hook has a secret.
      * @returns InboundReceiveResponse Accepted
      * @throws ApiError
      */
     public static receiveInboundHook({
         token,
-        xPrimoraSignature,
+        xGrilleSignature,
         requestBody,
     }: {
         token: string,
-        xPrimoraSignature?: string,
+        xGrilleSignature?: string,
         requestBody?: Record<string, any>,
     }): CancelablePromise<InboundReceiveResponse> {
         return __request(OpenAPI, {
@@ -102,7 +102,7 @@ export class InboundService {
                 'token': token,
             },
             headers: {
-                'X-Primora-Signature': xPrimoraSignature,
+                'X-Grille-Signature': xGrilleSignature,
             },
             body: requestBody,
             mediaType: 'application/json',

@@ -1,9 +1,9 @@
-// Primora load sanity — NOT a benchmark. Verifies the ingest path and a hot
+// Grille load sanity — NOT a benchmark. Verifies the ingest path and a hot
 // read endpoint hold up under modest concurrency without errors.
 //
 //   k6 run scripts/load-sanity.js \
-//     -e PRIMORA_API_KEY=prm_xxx_xxx \
-//     -e PRIMORA_PROJECT_ID=<uuid> \
+//     -e GRILLE_API_KEY=grl_xxx_xxx \
+//     -e GRILLE_PROJECT_ID=<uuid> \
 //     -e BASE_URL=http://localhost
 //
 // The key needs the ingest + read scopes. Create one in Settings → API keys.
@@ -12,8 +12,8 @@ import http from "k6/http";
 import { check } from "k6";
 
 const BASE = __ENV.BASE_URL || "http://localhost";
-const API_KEY = __ENV.PRIMORA_API_KEY || "";
-const PROJECT = __ENV.PRIMORA_PROJECT_ID || "";
+const API_KEY = __ENV.GRILLE_API_KEY || "";
+const PROJECT = __ENV.GRILLE_PROJECT_ID || "";
 
 export const options = {
   scenarios: {
@@ -56,7 +56,7 @@ export function ingest() {
   const res = http.post(`${BASE}/api/v1/ingest`, ingestBody, {
     headers: {
       "content-type": "application/json",
-      "X-Primora-Key": API_KEY,
+      "X-Grille-Key": API_KEY,
     },
     responseCallback: http.expectedStatuses(202, 429),
   });
@@ -67,7 +67,7 @@ export function hotRead() {
   const res = http.get(
     `${BASE}/api/v1/projects/${PROJECT}/events?limit=25`,
     {
-      headers: { "X-Primora-Key": API_KEY },
+      headers: { "X-Grille-Key": API_KEY },
       responseCallback: http.expectedStatuses(200, 429),
     },
   );

@@ -35,7 +35,7 @@ export class WebhooksService {
         });
     }
     /**
-     * Deliveries are POSTed as JSON with X-Primora-Event and X-Primora-Signature (sha256=<HMAC-SHA256 hex of the raw body, keyed by the webhook secret>). If no secret is supplied one is generated and returned once.
+     * Deliveries are POSTed as JSON with X-Grille-Event and X-Grille-Signature (sha256=<HMAC-SHA256 hex of the raw body, keyed by the webhook secret>). If no secret is supplied one is generated and returned once.
      * @returns WebhookCreateResponse Webhook created
      * @throws ApiError
      */

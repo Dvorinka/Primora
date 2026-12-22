@@ -1,4 +1,4 @@
-import { AutomationService, OpenAPI, StorageService } from "@primora/api-client";
+import { AutomationService, OpenAPI, StorageService } from "@grille/api-client";
 
 import type { CliConfig } from "./config.js";
 
@@ -20,7 +20,7 @@ async function mintSessionToken(cfg: CliConfig): Promise<string> {
     },
   });
   if (res.status === 401 || res.status === 403) {
-    throw new CliError("Session expired.", "Run `primora login` again.");
+    throw new CliError("Session expired.", "Run `grille login` again.");
   }
   if (!res.ok) {
     throw new CliError(`Failed to mint API token (${res.status}).`);
@@ -49,7 +49,7 @@ export async function apiFetch(cfg: CliConfig, path: string): Promise<Response> 
       | undefined;
     throw new CliError(
       body?.error?.message ?? `Request failed (${res.status})`,
-      res.status === 401 ? "Check auth — run `primora login`." : undefined,
+      res.status === 401 ? "Check auth — run `grille login`." : undefined,
     );
   }
   return res;
@@ -78,14 +78,14 @@ export function configureClient(cfg: CliConfig): void {
 
 export function requireAuth(cfg: CliConfig): void {
   if (!cfg.auth) {
-    throw new CliError("Not authenticated.", "Run `primora login` or set PRIMORA_API_KEY.");
+    throw new CliError("Not authenticated.", "Run `grille login` or set GRILLE_API_KEY.");
   }
 }
 
 export function requireOrg(cfg: CliConfig, override?: string): string {
   const id = override ?? cfg.organizationId;
   if (!id) {
-    throw new CliError("No organization selected.", "Run `primora use --org <id>` or pass --org.");
+    throw new CliError("No organization selected.", "Run `grille use --org <id>` or pass --org.");
   }
   return id;
 }
@@ -93,7 +93,7 @@ export function requireOrg(cfg: CliConfig, override?: string): string {
 export function requireProject(cfg: CliConfig, override?: string): string {
   const id = override ?? cfg.projectId;
   if (!id) {
-    throw new CliError("No project selected.", "Run `primora use --project <id>` or pass --project.");
+    throw new CliError("No project selected.", "Run `grille use --project <id>` or pass --project.");
   }
   return id;
 }

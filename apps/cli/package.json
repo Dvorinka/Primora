@@ -1,10 +1,10 @@
 {
-  "name": "@primora/cli",
-  "version": "0.6.0",
-  "description": "Primora command-line client",
+  "name": "@grille/cli",
+  "version": "1.0.0",
+  "description": "Grille command-line client",
   "type": "module",
   "bin": {
-    "primora": "dist/cli.js"
+    "grille": "dist/cli.js"
   },
   "files": [
     "dist"
@@ -12,7 +12,8 @@
   "scripts": {
     "build": "esbuild src/cli.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/cli.js --banner:js=\"#!/usr/bin/env node\"",
     "dev": "npm run build && node dist/cli.js",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --experimental-strip-types --test src/login-id.test.ts"
   },
   "publishConfig": {
     "access": "public"
@@ -25,7 +26,7 @@
     "picocolors": "^1.1.1"
   },
   "devDependencies": {
-    "@primora/api-client": "0.5.0",
+    "@grille/api-client": "0.5.0",
     "@types/node": "^24.0.0",
     "esbuild": "^0.27.4",
     "typescript": "^5.9.2"

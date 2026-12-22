@@ -1,4 +1,4 @@
-import { CollectionsService } from "@primora/api-client";
+import { CollectionsService } from "@grille/api-client";
 
 import { loadConfig } from "../config.js";
 import { CliError, configureClient, requireAuth, requireProject } from "../http.js";

@@ -12,95 +12,104 @@ permissions:
 jobs:
   backend-tests:
     name: Backend Tests
-    runs-on: ubuntu-latest
-    
+    runs-on: [self-hosted, linux, x64]
+
     services:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_USER: primora_test
+          POSTGRES_USER: grille_test
           POSTGRES_PASSWORD: test
-          POSTGRES_DB: primora_test
+          POSTGRES_DB: grille_test
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
         ports:
-          - 5432:5432
+          - 15433:5432
 
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
           go-version: '1.26'
           cache-dependency-path: apps/backend/go.sum
-      
+
       - name: Run backend tests
         working-directory: apps/backend
         env:
-          DATABASE_URL: postgres://primora_test:test@localhost:5432/primora_test?sslmode=disable
+          DATABASE_URL: postgres://grille_test:test@localhost:15433/grille_test?sslmode=disable
         run: go test -v ./...
 
   frontend-tests:
     name: Frontend Tests
-    runs-on: ubuntu-latest
-    
+    runs-on: [self-hosted, linux, x64]
+
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
-      
+
       - name: Install dependencies
         run: npm ci
-      
+
       - name: Run frontend tests
-        run: npm run test --workspace @primora/frontend
-      
+        run: npm run test --workspace @grille/frontend
+
+      - name: Run CLI tests
+        run: npm run test --workspace @grille/cli
+
       - name: TypeScript check
         run: npm run typecheck:frontend
 
   build:
     name: Build All Services
-    runs-on: ubuntu-latest
-    
+    runs-on: [self-hosted, linux, x64]
+
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
-      
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
           go-version: '1.26'
           cache-dependency-path: apps/backend/go.sum
-      
+
       - name: Install dependencies
         run: npm ci
-      
+
       - name: Build frontend
-        run: npm run build --workspace @primora/frontend
-      
+        run: npm run build --workspace @grille/frontend
+
       - name: Build auth
-        run: npm run build --workspace @primora/auth
-      
+        run: npm run build --workspace @grille/auth
+
+      - name: Build CLI
+        run: npm run build --workspace @grille/cli
+
+      - name: Build MCP
+        run: npm run build --workspace @grille/mcp
+
       - name: Build backend
         working-directory: apps/backend
         run: go build -v ./cmd/server
 
   docker-build:
     name: Docker Build (${{ matrix.app }})
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     strategy:
       fail-fast: false
       matrix:
@@ -111,6 +120,12 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      - name: Ensure buildx builder
+        run: |
+          if [ "${BUILDX_BUILDER:-}" = "kern" ]; then
+            docker buildx inspect kern >/dev/null 2>&1 || docker buildx create --name kern --driver docker-container
+          fi
+
       - name: Build ${{ matrix.app }} image
         uses: docker/build-push-action@v6
         with:
@@ -118,16 +133,16 @@ jobs:
           file: apps/${{ matrix.app }}/Dockerfile
           push: false
           load: true
-          tags: primora-${{ matrix.app }}:test
+          tags: grille-${{ matrix.app }}:test
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
       - name: Smoke check ${{ matrix.app }} image contents
         run: |
           case "${{ matrix.app }}" in
-            backend)  docker run --rm --entrypoint sh primora-backend:test -c 'test -x /usr/local/bin/primora-backend && test -x /usr/local/bin/dbx-mcp' ;;
-            auth)     docker run --rm --entrypoint sh primora-auth:test -c 'test -f /workspace/apps/auth/dist/index.js' ;;
-            frontend) docker run --rm --entrypoint sh primora-frontend:test -c 'test -f /usr/share/nginx/html/index.html' ;;
+            backend)  docker run --rm --entrypoint sh grille-backend:test -c 'test -x /usr/local/bin/grille-backend && test -x /usr/local/bin/dbx-mcp' ;;
+            auth)     docker run --rm --entrypoint sh grille-auth:test -c 'test -f /workspace/apps/auth/dist/index.js' ;;
+            frontend) docker run --rm --entrypoint sh grille-frontend:test -c 'test -f /usr/share/nginx/html/index.html' ;;
           esac
 
       # Trivy via its container image — the action's binary installer is
@@ -139,13 +154,13 @@ jobs:
           aquasec/trivy:0.65.0
           image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0
           --format table
-          primora-${{ matrix.app }}:test
+          grille-${{ matrix.app }}:test
 
   docker-publish:
     name: Publish edge images
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     needs: [docker-build, e2e-smoke]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     permissions:
       packages: write
       contents: read
@@ -157,6 +172,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
 
+      - name: Ensure buildx builder
+        run: |
+          if [ "${BUILDX_BUILDER:-}" = "kern" ]; then
+            docker buildx inspect kern >/dev/null 2>&1 || docker buildx create --name kern --driver docker-container
+          fi
+
       # ghcr.io requires lowercase repo paths; the owner login may be mixed-case.
       - name: Compute lowercase GHCR owner
         run: echo "GHCR_OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
@@ -165,7 +186,7 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          password: ${{ secrets.GHCR_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Push edge + sha tags
         uses: docker/build-push-action@v6
@@ -174,29 +195,29 @@ jobs:
           file: apps/${{ matrix.app }}/Dockerfile
           push: true
           tags: |
-            ghcr.io/${{ env.GHCR_OWNER }}/primora-${{ matrix.app }}:edge
-            ghcr.io/${{ env.GHCR_OWNER }}/primora-${{ matrix.app }}:sha-${{ github.sha }}
+            ghcr.io/${{ env.GHCR_OWNER }}/grille-${{ matrix.app }}:edge
+            ghcr.io/${{ env.GHCR_OWNER }}/grille-${{ matrix.app }}:sha-${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
   migrations:
     name: Migration Up/Down
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
 
     services:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_USER: primora_test
+          POSTGRES_USER: grille_test
           POSTGRES_PASSWORD: test
-          POSTGRES_DB: primora_test
+          POSTGRES_DB: grille_test
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
         ports:
-          - 5432:5432
+          - 15434:5432
 
     steps:
       - uses: actions/checkout@v4
@@ -213,48 +234,62 @@ jobs:
       - name: Migrations up
         run: |
           goose -dir apps/backend/db/migrations \
-            postgres "postgres://primora_test:test@localhost:5432/primora_test?sslmode=disable" up
+            postgres "postgres://grille_test:test@localhost:15434/grille_test?sslmode=disable" up
 
       - name: Migrations reset (all downs)
         run: |
           goose -dir apps/backend/db/migrations \
-            postgres "postgres://primora_test:test@localhost:5432/primora_test?sslmode=disable" reset
+            postgres "postgres://grille_test:test@localhost:15434/grille_test?sslmode=disable" reset
 
       - name: Migrations up again (idempotent re-apply)
         run: |
           goose -dir apps/backend/db/migrations \
-            postgres "postgres://primora_test:test@localhost:5432/primora_test?sslmode=disable" up
+            postgres "postgres://grille_test:test@localhost:15434/grille_test?sslmode=disable" up
 
   e2e-smoke:
     name: Compose E2E Smoke
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v4
 
       - name: Prepare env
-        run: cp .env.example .env
+        run: |
+          cp .env.example .env
+          sed -i \
+            -e 's/^POSTGRES_PORT=.*/POSTGRES_PORT=15440/' \
+            -e 's/^DRAGONFLY_PORT=.*/DRAGONFLY_PORT=15441/' \
+            -e 's/^NGINX_PORT=.*/NGINX_PORT=15442/' \
+            -e 's/^MAILPIT_HTTP_PORT=.*/MAILPIT_HTTP_PORT=15443/' \
+            -e 's|^VITE_APP_URL=.*|VITE_APP_URL=http://localhost:15442|' \
+            -e 's|^AUTH_BASE_URL=.*|AUTH_BASE_URL=http://localhost:15442/auth|' \
+            -e 's|^BETTER_AUTH_URL=.*|BETTER_AUTH_URL=http://localhost:15442/auth|' \
+            -e 's|^BACKEND_PUBLIC_URL=.*|BACKEND_PUBLIC_URL=http://localhost:15442/api/v1|' \
+            .env
 
       - name: Validate compose files
         run: >-
           docker compose
+          -p "grille-smoke-${{ github.run_id }}"
           -f docker-compose.yml -f docker-compose.dev.yml
           config -q
 
       - name: Start stack
         run: >-
           docker compose
+          -p "grille-smoke-${{ github.run_id }}"
           -f docker-compose.yml -f docker-compose.dev.yml
           up -d --build
 
       - name: Run smoke checks
-        run: ./scripts/smoke-e2e.sh
+        run: BASE_URL=http://localhost:15442 ./scripts/smoke-e2e.sh
 
       - name: Dump logs on failure
         if: failure()
         run: >-
           docker compose
+          -p "grille-smoke-${{ github.run_id }}"
           -f docker-compose.yml -f docker-compose.dev.yml
           logs --tail=200
 
@@ -262,31 +297,34 @@ jobs:
         if: always()
         run: >-
           docker compose
+          -p "grille-smoke-${{ github.run_id }}"
           -f docker-compose.yml -f docker-compose.dev.yml
           down -v
 
   lint:
     name: Lint
-    runs-on: ubuntu-latest
-    
+    runs-on: [self-hosted, linux, x64]
+    env:
+      CGO_ENABLED: "0"
+
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
-      
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
           go-version: '1.26'
           cache-dependency-path: apps/backend/go.sum
-      
+
       - name: Install dependencies
         run: npm ci
-      
+
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@v6
         with:

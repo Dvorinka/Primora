@@ -1,20 +1,22 @@
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import solidPlugin from "vite-plugin-solid";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
   plugins: [
+    tailwindcss(),
     solidPlugin(),
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: "auto",
       manifest: {
-        name: "Primora",
-        short_name: "Primora",
+        name: "Grille",
+        short_name: "Grille",
         description:
-          "Self-hosted backend console: storage, collections, API keys, audit logs.",
-        theme_color: "#0b0d11",
-        background_color: "#0b0d11",
+          "Your own backend, where people and agents see only the windows you cut for them.",
+        theme_color: "#0e231e",
+        background_color: "#0e231e",
         display: "standalone",
         start_url: "/",
         icons: [

@@ -7,7 +7,7 @@ import (
 
 func setRequiredEnv(t *testing.T) {
 	t.Helper()
-	t.Setenv("DATABASE_URL", "postgres://primora:primora@localhost:5432/primora?sslmode=disable")
+	t.Setenv("DATABASE_URL", "postgres://grille:grille@localhost:5432/grille?sslmode=disable")
 	t.Setenv("JWT_SECRET", "test-secret")
 	t.Setenv("BACKEND_STORAGE_ROOT", "./tmp/storage")
 	t.Setenv("AUTH_INTERNAL_BASE_URL", "http://auth:3001")

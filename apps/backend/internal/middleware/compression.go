@@ -47,7 +47,7 @@ func Compression() gin.HandlerFunc {
 		gz := gzipPool.Get().(*gzip.Writer)
 		defer gzipPool.Put(gz)
 		gz.Reset(c.Writer)
-		defer gz.Close()
+		defer func() { _ = gz.Close() }()
 
 		c.Header("Content-Encoding", "gzip")
 		c.Header("Vary", "Accept-Encoding")

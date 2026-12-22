@@ -26,7 +26,7 @@ type S3Config struct {
 	Bucket          string
 	AccessKeyID     string
 	SecretAccessKey string
-	Prefix          string // optional key prefix, e.g. "primora/"
+	Prefix          string // optional key prefix, e.g. "grille/"
 	PathStyle       bool   // bucket/key path style (MinIO, Garage) vs virtual-hosted
 	// PublicEndpoint rewrites presigned-URL hosts for clients that can't
 	// reach Endpoint (e.g. minio:9000 inside compose). Signature binds the
@@ -101,7 +101,7 @@ func (s *S3Store) Put(ctx context.Context, bucketID, objectKey string, reader io
 	if err != nil {
 		return PutResult{}, fmt.Errorf("s3 put: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode/100 != 2 {
 		return PutResult{}, fmt.Errorf("s3 put: %s: %s", resp.Status, readErrBody(resp))
 	}
@@ -126,24 +126,24 @@ func bodyWithLength(r io.Reader) (io.Reader, int64, func(), error) {
 		}
 		return r, size, nop, nil
 	}
-	tmp, err := os.CreateTemp("", "primora-s3-put-*")
+	tmp, err := os.CreateTemp("", "grille-s3-put-*")
 	if err != nil {
 		return nil, 0, nil, fmt.Errorf("spool object body: %w", err)
 	}
 	size, err := io.Copy(tmp, r)
 	if err != nil {
-		tmp.Close()
-		os.Remove(tmp.Name())
+		_ = tmp.Close()
+		_ = os.Remove(tmp.Name())
 		return nil, 0, nil, fmt.Errorf("spool object body: %w", err)
 	}
 	if _, err := tmp.Seek(0, io.SeekStart); err != nil {
-		tmp.Close()
-		os.Remove(tmp.Name())
+		_ = tmp.Close()
+		_ = os.Remove(tmp.Name())
 		return nil, 0, nil, err
 	}
 	cleanup := func() {
-		tmp.Close()
-		os.Remove(tmp.Name())
+		_ = tmp.Close()
+		_ = os.Remove(tmp.Name())
 	}
 	return tmp, size, cleanup, nil
 }
@@ -173,7 +173,7 @@ func (s *S3Store) Open(bucketID, objectKey string) (io.ReadCloser, string, error
 		return nil, "", fmt.Errorf("s3 get: %w", err)
 	}
 	if resp.StatusCode/100 != 2 {
-		defer resp.Body.Close()
+		defer func() { _ = resp.Body.Close() }()
 		return nil, "", fmt.Errorf("s3 get: %s: %s", resp.Status, readErrBody(resp))
 	}
 	return resp.Body, fmt.Sprintf("s3://%s/%s", s.cfg.Bucket, key), nil
@@ -192,7 +192,7 @@ func (s *S3Store) Delete(bucketID, objectKey string) error {
 	if err != nil {
 		return fmt.Errorf("s3 delete: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	// S3 delete is idempotent: 204 on success, 404 is fine too.
 	if resp.StatusCode/100 != 2 && resp.StatusCode != http.StatusNotFound {
 		return fmt.Errorf("s3 delete: %s: %s", resp.Status, readErrBody(resp))
@@ -233,7 +233,7 @@ func (s *S3Store) MoveBetweenBuckets(sourceBucketID, destinationBucketID, fromKe
 	if err != nil {
 		return "", fmt.Errorf("s3 copy: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode/100 != 2 {
 		return "", fmt.Errorf("s3 copy: %s: %s", resp.Status, readErrBody(resp))
 	}
@@ -263,7 +263,7 @@ func (s *S3Store) DeleteBucket(bucketID string) error {
 			if err != nil {
 				return fmt.Errorf("s3 delete %s: %w", k, err)
 			}
-			resp.Body.Close()
+			_ = resp.Body.Close()
 			if resp.StatusCode/100 != 2 && resp.StatusCode != http.StatusNotFound {
 				return fmt.Errorf("s3 delete %s: %s", k, resp.Status)
 			}
@@ -380,7 +380,7 @@ func (s *S3Store) listPage(prefix, continuation string) ([]string, string, error
 	if err != nil {
 		return nil, "", fmt.Errorf("s3 list: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode/100 != 2 {
 		return nil, "", fmt.Errorf("s3 list: %s: %s", resp.Status, readErrBody(resp))
 	}
@@ -551,7 +551,7 @@ func (s *S3Store) EnsureBucket(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("s3 create bucket: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode/100 != 2 && resp.StatusCode != http.StatusConflict {
 		return fmt.Errorf("s3 create bucket: %s: %s", resp.Status, readErrBody(resp))
 	}

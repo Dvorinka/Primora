@@ -14,15 +14,15 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	db "github.com/tdvorak/primora/apps/backend/internal/database/db"
-	"github.com/tdvorak/primora/apps/backend/internal/models"
+	db "github.com/tdvorak/grille/apps/backend/internal/database/db"
+	"github.com/tdvorak/grille/apps/backend/internal/models"
 )
 
 // Inbound hooks are project-scoped public ingest endpoints:
 // POST /api/v1/hooks/<token>. A hook either republishes the body as an
 // `inbound.received` domain event (webhooks + realtime fan out for free) or
 // triggers a scheduled-job run with the body as the payload. When a secret is
-// set, callers must sign the raw body with X-Primora-Signature — the same
+// set, callers must sign the raw body with X-Grille-Signature — the same
 // HMAC-SHA256 scheme outbound deliveries use.
 
 const (
@@ -150,7 +150,7 @@ func (s *PlatformService) CreateInboundHook(ctx context.Context, actor *models.A
 			return InboundHookSummary{}, err
 		}
 	}
-	token := "prm_hook_" + randHex(16)
+	token := "grl_hook_" + randHex(16)
 	enabled := true
 	if input.Enabled != nil {
 		enabled = *input.Enabled

@@ -1,8 +1,8 @@
 {
-  "name": "@primora/desktop",
-  "version": "0.8.5",
+  "name": "@grille/desktop",
+  "version": "1.0.0",
   "private": true,
-  "description": "Primora desktop shell — thin Tauri client for a self-hosted deployment",
+  "description": "Grille desktop shell — thin Tauri client for a self-hosted deployment",
   "scripts": {
     "tauri": "tauri",
     "dev": "tauri dev",

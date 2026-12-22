@@ -10,7 +10,7 @@ export const $WebhookCreateResponse = {
         properties: {
             secret: {
                 type: 'string',
-                description: `Plaintext secret — present only when Primora generated it. Store it; it cannot be recovered.`,
+                description: `Plaintext secret — present only when Grille generated it. Store it; it cannot be recovered.`,
             },
         },
     }],

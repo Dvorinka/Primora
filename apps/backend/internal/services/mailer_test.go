@@ -8,7 +8,7 @@ import (
 func TestRenderMailTemplateInvitation(t *testing.T) {
 	subject, body, err := renderMailTemplate("invitation", map[string]string{
 		"organization": "Acme Corp",
-		"invite_url":   "https://app.primora.dev/accept?token=abc",
+		"invite_url":   "https://app.grille.dev/accept?token=abc",
 	})
 	if err != nil {
 		t.Fatalf("render: %v", err)
@@ -16,7 +16,7 @@ func TestRenderMailTemplateInvitation(t *testing.T) {
 	if !strings.Contains(subject, "Acme Corp") {
 		t.Fatalf("subject missing organization: %q", subject)
 	}
-	if !strings.Contains(body, "https://app.primora.dev/accept?token=abc") {
+	if !strings.Contains(body, "https://app.grille.dev/accept?token=abc") {
 		t.Fatalf("body missing invite url: %q", body)
 	}
 }
@@ -28,10 +28,10 @@ func TestRenderMailTemplateUnknown(t *testing.T) {
 }
 
 func TestExtractEmail(t *testing.T) {
-	if got := extractEmail("Primora <no-reply@primora.dev>"); got != "no-reply@primora.dev" {
+	if got := extractEmail("Grille <no-reply@grille.dev>"); got != "no-reply@grille.dev" {
 		t.Fatalf("extractEmail = %q", got)
 	}
-	if got := extractEmail("no-reply@primora.dev"); got != "no-reply@primora.dev" {
+	if got := extractEmail("no-reply@grille.dev"); got != "no-reply@grille.dev" {
 		t.Fatalf("extractEmail bare = %q", got)
 	}
 }

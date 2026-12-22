@@ -23,9 +23,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	db "github.com/tdvorak/primora/apps/backend/internal/database/db"
-	"github.com/tdvorak/primora/apps/backend/internal/models"
-	"github.com/tdvorak/primora/apps/backend/internal/secrets"
+	db "github.com/tdvorak/grille/apps/backend/internal/database/db"
+	"github.com/tdvorak/grille/apps/backend/internal/models"
+	"github.com/tdvorak/grille/apps/backend/internal/secrets"
 )
 
 const (
@@ -82,7 +82,7 @@ type WebhookSummary struct {
 	Enabled   bool      `json:"enabled"`
 	HasSecret bool      `json:"has_secret"`
 	CreatedAt time.Time `json:"created_at"`
-	// Secret is populated only when Primora generated the secret — it is the
+	// Secret is populated only when Grille generated the secret — it is the
 	// one chance to see it. Not part of the stored shape.
 	Secret string `json:"secret,omitempty"`
 }
@@ -460,7 +460,7 @@ func (s *PlatformService) TestWebhook(ctx context.Context, actor *models.Actor, 
 		return WebhookDeliverySummary{}, err
 	}
 	delivery, err := s.enqueueDelivery(ctx, row, WebhookEventTest, map[string]any{
-		"message": "primora webhook test",
+		"message": "grille webhook test",
 	})
 	if err != nil {
 		return WebhookDeliverySummary{}, err
@@ -628,6 +628,13 @@ func (d *WebhookDispatcher) run() {
 	}
 }
 
+// setDeliveryHeader sends a delivery header under its current name and the
+// pre-rename one, so receivers that verify X-Primora-Signature keep passing.
+func setDeliveryHeader(h http.Header, name, value string) {
+	h.Set("X-Grille-"+name, value)
+	h.Set("X-Primora-"+name, value)
+}
+
 // signBody is the canonical HMAC-SHA256 signature: hex of the keyed digest of
 // the exact bytes sent. Receivers verify against the raw body.
 func signBody(secret string, body []byte) string {
@@ -658,9 +665,9 @@ func (d *WebhookDispatcher) deliver(ctx context.Context, deliveryID uuid.UUID) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, hook.Url, bytes.NewReader(delivery.Payload))
 	if err == nil {
 		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("X-Primora-Event", delivery.EventType)
-		req.Header.Set("X-Primora-Delivery", delivery.ID.String())
-		req.Header.Set("X-Primora-Signature", "sha256="+signBody(secret, delivery.Payload))
+		setDeliveryHeader(req.Header, "Event", delivery.EventType)
+		setDeliveryHeader(req.Header, "Delivery", delivery.ID.String())
+		setDeliveryHeader(req.Header, "Signature", "sha256="+signBody(secret, delivery.Payload))
 		resp, doErr := d.http.Do(req)
 		if doErr != nil {
 			sendErr = doErr
@@ -668,7 +675,7 @@ func (d *WebhookDispatcher) deliver(ctx context.Context, deliveryID uuid.UUID) {
 			code := int32(resp.StatusCode)
 			statusCode = &code
 			_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<16))
-			resp.Body.Close()
+			_ = resp.Body.Close()
 			if resp.StatusCode >= 200 && resp.StatusCode < 300 {
 				now := time.Now()
 				d.mark(delivery, "delivered", statusCode, "", &now)

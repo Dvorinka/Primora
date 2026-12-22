@@ -1,5 +1,5 @@
-import type { ScheduledJob, ScheduledJobRun } from "@primora/api-client";
-import { AutomationService } from "@primora/api-client";
+import type { ScheduledJob, ScheduledJobRun } from "@grille/api-client";
+import { AutomationService } from "@grille/api-client";
 
 import { loadConfig } from "../config.js";
 import { configureClient, requireAuth, requireProject, resolveJobId } from "../http.js";
