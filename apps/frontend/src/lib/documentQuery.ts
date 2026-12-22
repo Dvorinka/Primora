@@ -1,4 +1,4 @@
-import type { Document } from "@primora/api-client";
+import type { Document } from "@grille/api-client";
 
 // Same PostgREST-lite grammar as apps/backend/internal/services/documents_query.go.
 // The server stays the authority for real projects; demo mode runs this locally.

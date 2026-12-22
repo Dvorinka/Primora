@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-
-import { shellNav } from "../../components/AppShell";
+import { NAV_ENTRIES } from "../../app/nav";
 import { parseView, VIEWS, viewHash } from "../views";
 
 describe("parseView", () => {
@@ -24,10 +23,13 @@ describe("viewHash", () => {
   });
 });
 
-describe("shellNav", () => {
-  it("includes every view exactly once", () => {
-    const ids = shellNav.map((entry) => entry.id);
+describe("NAV_ENTRIES", () => {
+  it("includes every view exactly once with unique keyboard chords", () => {
+    const ids = NAV_ENTRIES.map((entry) => entry.id);
     expect([...ids].sort()).toEqual([...VIEWS].sort());
     expect(new Set(ids).size).toBe(ids.length);
+
+    const keys = NAV_ENTRIES.map((entry) => entry.key);
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });

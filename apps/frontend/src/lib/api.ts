@@ -1,4 +1,4 @@
-import { OpenAPI } from "@primora/api-client";
+import { OpenAPI } from "@grille/api-client";
 
 import { fetchApiToken } from "./auth-client";
 

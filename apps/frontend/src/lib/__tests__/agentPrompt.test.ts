@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildAgentPrompt } from "../agent-prompt";
 
 const base = {
-  baseUrl: "https://primora.example.com",
+  baseUrl: "https://grille.example.com",
   projectId: "proj-123",
   projectName: "Production API",
   projectSlug: "production-api",
@@ -14,9 +14,9 @@ describe("buildAgentPrompt", () => {
   const prompt = buildAgentPrompt(base);
 
   it("embeds credentials verbatim", () => {
-    expect(prompt).toContain(`PRIMORA_BASE_URL=${base.baseUrl}`);
-    expect(prompt).toContain(`PRIMORA_API_KEY=${base.apiKey}`);
-    expect(prompt).toContain(`PRIMORA_PROJECT=${base.projectId}`);
+    expect(prompt).toContain(`GRILLE_BASE_URL=${base.baseUrl}`);
+    expect(prompt).toContain(`GRILLE_API_KEY=${base.apiKey}`);
+    expect(prompt).toContain(`GRILLE_PROJECT=${base.projectId}`);
   });
 
   it("points ingest at the deployment's API base", () => {
@@ -27,7 +27,7 @@ describe("buildAgentPrompt", () => {
   it("covers monitoring, databases and agent access", () => {
     expect(prompt).toContain("/db-connections");
     expect(prompt).toContain("deploy-markers");
-    expect(prompt).toContain("PRIMORA_PROJECT");
+    expect(prompt).toContain("GRILLE_PROJECT");
     expect(prompt).toContain(`/logins/${base.projectSlug}`);
     expect(prompt).toContain("do not write it into `.env`");
     for (const t of ["postgres", "mysql", "mongodb", "redis"]) {
@@ -41,13 +41,13 @@ describe("buildAgentPrompt", () => {
 
   it("trims a trailing slash on the base URL", () => {
     const p = buildAgentPrompt({ ...base, baseUrl: "http://localhost/" });
-    expect(p).toContain("PRIMORA_BASE_URL=http://localhost\n");
+    expect(p).toContain("GRILLE_BASE_URL=http://localhost\n");
     expect(p).toContain("http://localhost/api/v1/ingest");
   });
 
   it("includes a concrete MCP stdio block when a source path is given", () => {
-    const p = buildAgentPrompt({ ...base, primoraSourcePath: "/opt/Primora" });
-    expect(p).toContain("/opt/Primora/apps/mcp/dist/server.js");
+    const p = buildAgentPrompt({ ...base, grilleSourcePath: "/opt/Grille" });
+    expect(p).toContain("/opt/Grille/apps/mcp/dist/server.js");
     expect(p).toContain('"mcpServers"');
   });
 });

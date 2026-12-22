@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Document } from "@primora/api-client";
+import type { Document } from "@grille/api-client";
 
 import { documentQueryError, queryDocuments } from "../documentQuery";
 
@@ -7,7 +7,7 @@ const docs: Document[] = [
   {
     id: "doc-1",
     collection_id: "col-1",
-    data: { title: "Hello Primora", status: "published", views: 1240, meta: { city: "Prague" } },
+    data: { title: "Hello Grille", status: "published", views: 1240, meta: { city: "Prague" } },
     created_at: "2026-01-01T00:00:00Z",
     updated_at: "2026-01-02T00:00:00Z",
   },

@@ -1,6 +1,7 @@
-// One list so the sidebar, command palette, hash, and document title cannot drift.
+// One list so the sidebar, the Line, the hash, and document title cannot drift.
 
 export const VIEWS = [
+  "agents",
   "dashboard",
   "projects",
   "members",
