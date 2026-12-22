@@ -15,7 +15,7 @@ export type { AlertRuleListResponse } from './models/AlertRuleListResponse';
 export type { ApiKey } from './models/ApiKey';
 export type { ApiKeyID } from './models/ApiKeyID';
 export type { AuditAction } from './models/AuditAction';
-export type { AuditLog } from './models/AuditLog';
+export { AuditLog } from './models/AuditLog';
 export type { AuditLogListResponse } from './models/AuditLogListResponse';
 export type { AuditQuery } from './models/AuditQuery';
 export type { BootstrapRequest } from './models/BootstrapRequest';

@@ -11,9 +11,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
-	db "github.com/tdvorak/primora/apps/backend/internal/database/db"
-	"github.com/tdvorak/primora/apps/backend/internal/models"
-	"github.com/tdvorak/primora/apps/backend/internal/secrets"
+	db "github.com/tdvorak/grille/apps/backend/internal/database/db"
+	"github.com/tdvorak/grille/apps/backend/internal/models"
+	"github.com/tdvorak/grille/apps/backend/internal/secrets"
 )
 
 // Project secrets are the server-side counterpart of the CLI's local vault:

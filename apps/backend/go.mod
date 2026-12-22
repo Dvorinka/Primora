@@ -1,4 +1,4 @@
-module github.com/tdvorak/primora/apps/backend
+module github.com/tdvorak/grille/apps/backend
 
 go 1.26.0
 

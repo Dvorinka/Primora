@@ -1,5 +1,5 @@
-import type { AuditLog } from "@primora/api-client";
-import { ProjectsService } from "@primora/api-client";
+import type { AuditLog } from "@grille/api-client";
+import { ProjectsService } from "@grille/api-client";
 import pc from "picocolors";
 
 import { loadConfig } from "../config.js";

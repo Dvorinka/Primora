@@ -89,7 +89,7 @@ jobs:
           file: apps/${{ matrix.app }}/Dockerfile
           platforms: linux/${{ matrix.platform }}
           push: true
-          tags: ghcr.io/${{ env.GHCR_OWNER }}/primora-${{ matrix.app }}:${{ needs.verify.outputs.version }}-${{ matrix.platform }}
+          tags: ghcr.io/${{ env.GHCR_OWNER }}/grille-${{ matrix.app }}:${{ needs.verify.outputs.version }}-${{ matrix.platform }}
           cache-from: type=gha,scope=${{ matrix.app }}-${{ matrix.platform }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}-${{ matrix.platform }}
 
@@ -114,7 +114,7 @@ jobs:
         run: |
           set -e
           for app in backend auth frontend; do
-            img="ghcr.io/${GHCR_OWNER}/primora-${app}"
+            img="ghcr.io/${GHCR_OWNER}/grille-${app}"
             docker buildx imagetools create \
               -t "$img:$VERSION" -t "$img:latest" \
               "$img:$VERSION-amd64" "$img:$VERSION-arm64"
@@ -138,12 +138,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
       - run: npm ci
-      - name: Compile primora + primora-mcp
+      - name: Compile grille + grille-mcp
         run: |
           set -e
           mkdir -p dist-release
-          bun build --compile apps/cli/src/cli.ts --target=${{ matrix.target }} --outfile dist-release/primora-${{ matrix.name }}${{ matrix.ext }}
-          bun build --compile apps/mcp/src/server.ts --target=${{ matrix.target }} --outfile dist-release/primora-mcp-${{ matrix.name }}${{ matrix.ext }}
+          bun build --compile apps/cli/src/cli.ts --target=${{ matrix.target }} --outfile dist-release/grille-${{ matrix.name }}${{ matrix.ext }}
+          bun build --compile apps/mcp/src/server.ts --target=${{ matrix.target }} --outfile dist-release/grille-mcp-${{ matrix.name }}${{ matrix.ext }}
       - uses: actions/upload-artifact@v4
         with:
           name: binaries-${{ matrix.name }}
@@ -179,7 +179,7 @@ jobs:
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: npm run bundle --workspace @primora/desktop
+        run: npm run bundle --workspace @grille/desktop
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.name }}
@@ -207,8 +207,8 @@ jobs:
           node-version: "22"
       - run: npm ci
       - run: |
-          npm run build --workspace @primora/cli
-          npm run build --workspace @primora/mcp
+          npm run build --workspace @grille/cli
+          npm run build --workspace @grille/mcp
           mkdir -p dist-release
           cd apps/cli && npm pack --pack-destination ../../dist-release
           cd ../mcp && npm pack --pack-destination ../../dist-release
@@ -345,17 +345,17 @@ jobs:
       - run: mkdir -p dist-release
       - uses: anchore/sbom-action@v0
         with:
-          image: ghcr.io/${{ env.GHCR_OWNER }}/primora-backend:${{ needs.verify.outputs.version }}
+          image: ghcr.io/${{ env.GHCR_OWNER }}/grille-backend:${{ needs.verify.outputs.version }}
           format: cyclonedx-json
           output-file: dist-release/sbom-backend.cdx.json
       - uses: anchore/sbom-action@v0
         with:
-          image: ghcr.io/${{ env.GHCR_OWNER }}/primora-auth:${{ needs.verify.outputs.version }}
+          image: ghcr.io/${{ env.GHCR_OWNER }}/grille-auth:${{ needs.verify.outputs.version }}
           format: cyclonedx-json
           output-file: dist-release/sbom-auth.cdx.json
       - uses: anchore/sbom-action@v0
         with:
-          image: ghcr.io/${{ env.GHCR_OWNER }}/primora-frontend:${{ needs.verify.outputs.version }}
+          image: ghcr.io/${{ env.GHCR_OWNER }}/grille-frontend:${{ needs.verify.outputs.version }}
           format: cyclonedx-json
           output-file: dist-release/sbom-frontend.cdx.json
       - uses: anchore/sbom-action@v0
@@ -381,14 +381,14 @@ jobs:
           node-version: "22"
           registry-url: https://registry.npmjs.org
       - run: npm ci
-      - run: npm run build --workspace @primora/cli && npm run build --workspace @primora/mcp
-      - name: Publish @primora/cli + @primora/mcp
+      - run: npm run build --workspace @grille/cli && npm run build --workspace @grille/mcp
+      - name: Publish @grille/cli + @grille/mcp
         if: env.NPM_TOKEN != ''
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          npm publish --workspace @primora/cli --access public
-          npm publish --workspace @primora/mcp --access public
+          npm publish --workspace @grille/cli --access public
+          npm publish --workspace @grille/mcp --access public
       - name: Note skipped publish
         if: env.NPM_TOKEN == ''
         run: echo "NPM_TOKEN secret not set — tarballs attached to the GitHub release instead."

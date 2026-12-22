@@ -1,12 +1,12 @@
 [package]
-name = "primora-desktop"
+name = "grille-desktop"
 version = "0.5.0"
 edition = "2021"
-description = "Primora desktop shell — thin client for a self-hosted Primora deployment"
+description = "Grille desktop shell — thin client for a self-hosted Grille deployment"
 license = "MIT"
 
 [lib]
-name = "primora_desktop_lib"
+name = "grille_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

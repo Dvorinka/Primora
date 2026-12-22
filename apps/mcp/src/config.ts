@@ -1,8 +1,9 @@
+import "./legacy-env.js";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-import { OpenAPI } from "@primora/api-client";
+import { OpenAPI } from "@grille/api-client";
 
 export interface McpConfig {
   baseUrl: string;
@@ -13,11 +14,15 @@ export interface McpConfig {
   projectId?: string;
 }
 
-/** Shares the CLI's config file — `primora login` once, both tools work. */
+/** Shares the CLI's config file — `grille login` once, both tools work. */
 export function loadConfig(): McpConfig {
+  // Same rule as the CLI: an install from before the rename keeps its directory.
+  const base = process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config");
+  const legacy = join(base, "primora");
+  const current = join(base, "grille");
   const dir =
-    process.env.PRIMORA_CONFIG_DIR ??
-    join(process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config"), "primora");
+    process.env.GRILLE_CONFIG_DIR ??
+    (!existsSync(current) && existsSync(legacy) ? legacy : current);
   const cfg: McpConfig = { baseUrl: "http://localhost" };
   try {
     const path = join(dir, "config.json");
@@ -27,10 +32,10 @@ export function loadConfig(): McpConfig {
   } catch {
     // unreadable config — env vars may still provide credentials
   }
-  if (process.env.PRIMORA_BASE_URL) cfg.baseUrl = process.env.PRIMORA_BASE_URL;
-  if (process.env.PRIMORA_API_KEY) cfg.auth = { type: "apiKey", key: process.env.PRIMORA_API_KEY };
-  if (process.env.PRIMORA_ORG) cfg.organizationId = process.env.PRIMORA_ORG;
-  if (process.env.PRIMORA_PROJECT) cfg.projectId = process.env.PRIMORA_PROJECT;
+  if (process.env.GRILLE_BASE_URL) cfg.baseUrl = process.env.GRILLE_BASE_URL;
+  if (process.env.GRILLE_API_KEY) cfg.auth = { type: "apiKey", key: process.env.GRILLE_API_KEY };
+  if (process.env.GRILLE_ORG) cfg.organizationId = process.env.GRILLE_ORG;
+  if (process.env.GRILLE_PROJECT) cfg.projectId = process.env.GRILLE_PROJECT;
   cfg.baseUrl = cfg.baseUrl.replace(/\/+$/, "");
   return cfg;
 }
@@ -43,7 +48,7 @@ async function mintSessionToken(cfg: McpConfig): Promise<string> {
       cookie: `${cfg.auth.cookieName}=${cfg.auth.sessionToken}`,
     },
   });
-  if (!res.ok) throw new Error(`token mint failed (${res.status}) — run \`primora login\` again`);
+  if (!res.ok) throw new Error(`token mint failed (${res.status}) — run \`grille login\` again`);
   return ((await res.json()) as { token: string }).token;
 }
 
@@ -63,5 +68,5 @@ export function configureClient(cfg: McpConfig): void {
     };
     return;
   }
-  throw new Error("no credentials — run `primora login` or set PRIMORA_API_KEY");
+  throw new Error("no credentials — run `grille login` or set GRILLE_API_KEY");
 }

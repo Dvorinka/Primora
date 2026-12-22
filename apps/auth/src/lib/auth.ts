@@ -8,10 +8,10 @@ import { hasMailTransport, sendTransactionalEmail } from "./mail.js";
 import { getBoolSetting } from "./settings.js";
 import { env } from "./env.js";
 
-// OAuth providers exist only on the managed tier (PRIMORA_MANAGED=true).
+// OAuth providers exist only on the managed tier (GRILLE_MANAGED=true).
 // Self-hosted instances are email/password only — the env keys are ignored
 // unless the managed flag is set.
-const socialProviders = env.PRIMORA_MANAGED
+const socialProviders = env.GRILLE_MANAGED
   ? {
       ...(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET
         ? {
@@ -50,7 +50,7 @@ const socialProviders = env.PRIMORA_MANAGED
   : {};
 
 export const auth = betterAuth({
-  appName: "Primora",
+  appName: "Grille",
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL,
   // Self-host: the browser reaches /auth through the same nginx origin as the
@@ -75,9 +75,9 @@ export const auth = betterAuth({
     async sendResetPassword({ user, url }) {
       await sendTransactionalEmail({
         to: user.email,
-        subject: "Reset your Primora password",
-        text: `Reset your Primora password: ${url}`,
-        html: `<p>Reset your Primora password.</p><p><a href="${url}">Reset password</a></p>`,
+        subject: "Reset your Grille password",
+        text: `Reset your Grille password: ${url}`,
+        html: `<p>Reset your Grille password.</p><p><a href="${url}">Reset password</a></p>`,
       });
     },
   },
@@ -126,9 +126,9 @@ export const auth = betterAuth({
       try {
         await sendTransactionalEmail({
           to: user.email,
-          subject: "Verify your Primora email",
-          text: `Verify your Primora email: ${url}`,
-          html: `<p>Verify your Primora email.</p><p><a href="${url}">Verify email</a></p>`,
+          subject: "Verify your Grille email",
+          text: `Verify your Grille email: ${url}`,
+          html: `<p>Verify your Grille email.</p><p><a href="${url}">Verify email</a></p>`,
         });
       } catch (error) {
         console.warn(JSON.stringify({ level: "warn", msg: "verification_email_failed", error }));

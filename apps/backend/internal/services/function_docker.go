@@ -63,12 +63,12 @@ func (r *dockerRunner) Run(ctx context.Context, runtime, code string, payload js
 	// Named container so a timed-out client doesn't orphan a running fn.
 	var suffix [4]byte
 	_, _ = rand.Read(suffix[:])
-	name := "primora-fn-" + hex.EncodeToString(suffix[:])
+	name := "grille-fn-" + hex.EncodeToString(suffix[:])
 
 	// Write source inside the container, then run it. base64 keeps the
 	// code inert data — it is decoded by the shell, never interpreted.
 	entrypoint := fmt.Sprintf(
-		`echo "$PRIMORA_CODE" | base64 -d > /tmp/fn.ts && %s /tmp/fn.ts`,
+		`echo "$GRILLE_CODE" | base64 -d > /tmp/fn.ts && %s /tmp/fn.ts`,
 		map[bool]string{true: "deno run --no-prompt", false: "bun run"}[runtime == "deno"],
 	)
 
@@ -83,7 +83,10 @@ func (r *dockerRunner) Run(ctx context.Context, runtime, code string, payload js
 		"--cap-drop", "ALL",
 		"--security-opt", "no-new-privileges",
 		"--user", "65534:65534",
-		"-e", "PRIMORA_CODE=" + base64.StdEncoding.EncodeToString([]byte(code)),
+		"-e", "GRILLE_CODE=" + base64.StdEncoding.EncodeToString([]byte(code)),
+		"-e", "GRILLE_PAYLOAD=" + string(payload),
+		"-e", "GRILLE_FUNCTION_RUNTIME=" + runtime,
+		// functions written before the rename read these
 		"-e", "PRIMORA_PAYLOAD=" + string(payload),
 		"-e", "PRIMORA_FUNCTION_RUNTIME=" + runtime,
 		"--entrypoint", "sh",

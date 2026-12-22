@@ -66,8 +66,8 @@ function renderMissing() {
   pathEl.textContent = "";
   view.replaceChildren(card(
     "CLI required",
-    "The vault lives in the primora CLI — the desktop app drives the same vault file, so terminal and desktop always agree.",
-    el("pre", { class: "codeblock" }, "npm i -g @primora/cli\nprimora vault init"),
+    "The vault lives in the grille CLI — the desktop app drives the same vault file, so terminal and desktop always agree.",
+    el("pre", { class: "codeblock" }, "npm i -g @grille/cli\ngrille vault init"),
     dimNote("Reopen this window after installing.")
   ));
 }
@@ -253,7 +253,7 @@ async function renderUnlocked(st) {
       loginErr),
     el("p", { class: "hint" },
       "Values are never shown here — copy goes straight to the clipboard. " +
-      "Read one secret or login from an agent with primora_vault_get or primora_logins_get. " +
+      "Read one secret or login from an agent with grille_vault_get or grille_logins_get. " +
       "Do not paste it into chat or a .env file.")
   );
 }
@@ -290,7 +290,7 @@ function loginRow(s) {
 
 async function refresh() {
   if (!tauri) {
-    view.replaceChildren(errBox("This page is meant to run inside the Primora desktop app."));
+    view.replaceChildren(errBox("This page is meant to run inside the Grille desktop app."));
     return;
   }
   const ok = await tauri.core.invoke("vault_probe").catch(() => false);

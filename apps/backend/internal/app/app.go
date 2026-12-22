@@ -17,17 +17,17 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/tdvorak/primora/apps/backend/internal/auth"
-	"github.com/tdvorak/primora/apps/backend/internal/config"
-	"github.com/tdvorak/primora/apps/backend/internal/database"
-	"github.com/tdvorak/primora/apps/backend/internal/dbx"
-	"github.com/tdvorak/primora/apps/backend/internal/handlers"
-	"github.com/tdvorak/primora/apps/backend/internal/middleware"
-	"github.com/tdvorak/primora/apps/backend/internal/observability"
-	"github.com/tdvorak/primora/apps/backend/internal/repositories"
-	"github.com/tdvorak/primora/apps/backend/internal/secrets"
-	"github.com/tdvorak/primora/apps/backend/internal/services"
-	"github.com/tdvorak/primora/apps/backend/internal/storage"
+	"github.com/tdvorak/grille/apps/backend/internal/auth"
+	"github.com/tdvorak/grille/apps/backend/internal/config"
+	"github.com/tdvorak/grille/apps/backend/internal/database"
+	"github.com/tdvorak/grille/apps/backend/internal/dbx"
+	"github.com/tdvorak/grille/apps/backend/internal/handlers"
+	"github.com/tdvorak/grille/apps/backend/internal/middleware"
+	"github.com/tdvorak/grille/apps/backend/internal/observability"
+	"github.com/tdvorak/grille/apps/backend/internal/repositories"
+	"github.com/tdvorak/grille/apps/backend/internal/secrets"
+	"github.com/tdvorak/grille/apps/backend/internal/services"
+	"github.com/tdvorak/grille/apps/backend/internal/storage"
 )
 
 type App struct {
@@ -125,8 +125,8 @@ func Bootstrap(ctx context.Context) (*App, error) {
 	if cfg.Env == "production" {
 		gin.SetMode(gin.ReleaseMode)
 	}
-	if cfg.Env != "production" && os.Getenv("PRIMORA_ENCRYPTION_KEY") == "" {
-		logger.Warn("PRIMORA_ENCRYPTION_KEY unset — using the built-in development key")
+	if cfg.Env != "production" && os.Getenv("GRILLE_ENCRYPTION_KEY") == "" {
+		logger.Warn("GRILLE_ENCRYPTION_KEY unset — using the built-in development key")
 	}
 	router := gin.New()
 	router.Use(gin.Recovery())
@@ -216,7 +216,7 @@ func (a *App) Run() error {
 
 	errCh := make(chan error, 1)
 	go func() {
-		a.Logger.Info("primora backend starting", "address", address)
+		a.Logger.Info("grille backend starting", "address", address)
 		errCh <- srv.ListenAndServe()
 	}()
 

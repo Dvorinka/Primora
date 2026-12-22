@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# Primora Production Readiness Verification Script
+# Grille Production Readiness Verification Script
 # This script checks if all production-ready components are in place
 
 set -e
 
-echo "🔍 Verifying Primora Production Readiness..."
+echo "🔍 Verifying Grille Production Readiness..."
 echo ""
 
 # Color codes

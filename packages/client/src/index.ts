@@ -1,4 +1,4 @@
-export type PrimoraEventType = "error" | "metric" | "log" | "heartbeat" | "event";
+export type GrilleEventType = "error" | "metric" | "log" | "heartbeat" | "event";
 
 export {
   createRealtimeClient,
@@ -9,18 +9,18 @@ export {
   type RealtimeHandler,
   type RealtimeState,
 } from "./realtime.js";
-export type PrimoraComponentKind =
+export type GrilleComponentKind =
   | "frontend" | "backend" | "database" | "android" | "desktop" | "web" | "other";
 
-export interface PrimoraClientOptions {
-  /** Primora deployment origin, e.g. http://localhost — /api/v1/ingest is appended */
+export interface GrilleClientOptions {
+  /** Grille deployment origin, e.g. http://localhost — /api/v1/ingest is appended */
   endpoint: string;
-  /** project API key (prm_…) sent as X-Primora-Key */
+  /** project API key (grl_…) sent as X-Grille-Key */
   key: string;
   /** component name reported with every event */
   component: string;
   /** component kind used when auto-registering */
-  kind?: PrimoraComponentKind;
+  kind?: GrilleComponentKind;
   /** extra fields merged into every event payload (release, env, user opt-in flags…) */
   base?: Record<string, unknown>;
   /** batch flush interval ms (default 5000) */
@@ -28,14 +28,14 @@ export interface PrimoraClientOptions {
 }
 
 interface QueuedEvent {
-  type: PrimoraEventType;
+  type: GrilleEventType;
   severity?: string;
   message?: string;
   payload?: Record<string, unknown>;
   ts: string;
 }
 
-export interface PrimoraClient {
+export interface GrilleClient {
   captureError(err: unknown, extra?: Record<string, unknown>): void;
   captureMetric(m: { name: string; value: number; unit?: string } & Record<string, unknown>): void;
   captureLog(level: string, message: string, attrs?: Record<string, unknown>): void;
@@ -46,7 +46,7 @@ export interface PrimoraClient {
   flush(): void;
 }
 
-export function createPrimoraClient(opts: PrimoraClientOptions): PrimoraClient {
+export function createGrilleClient(opts: GrilleClientOptions): GrilleClient {
   const endpoint = opts.endpoint.replace(/\/$/, "") + "/api/v1/ingest";
   const queue: QueuedEvent[] = [];
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -71,16 +71,16 @@ export function createPrimoraClient(opts: PrimoraClientOptions): PrimoraClient {
       payload: { ...opts.base, ...e.payload },
     }));
     const body = JSON.stringify({ events });
-    // fetch + keepalive survives page unload; sendBeacon can't set X-Primora-Key so it isn't used.
+    // fetch + keepalive survives page unload; sendBeacon can't set X-Grille-Key so it isn't used.
     fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Primora-Key": opts.key },
+      headers: { "Content-Type": "application/json", "X-Grille-Key": opts.key },
       body,
       keepalive: true,
     }).catch(() => {});
   }
 
-  const client: PrimoraClient = {
+  const client: GrilleClient = {
     captureError(err, extra) {
       const e = err instanceof Error ? err : new Error(String(err));
       push({

@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
-  title: Primora API
+  title: Grille API
   version: 0.2.14
-  description: Core Primora platform API for tenancy, storage, API keys, and audit operations.
+  description: Core Grille platform API for tenancy, storage, API keys, and audit operations.
 servers:
   - url: /api/v1
 tags:
@@ -615,6 +615,13 @@ paths:
         - $ref: "#/components/parameters/ProjectID"
         - $ref: "#/components/parameters/AuditQuery"
         - $ref: "#/components/parameters/AuditAction"
+        - name: actor_type
+          in: query
+          required: false
+          description: Only entries made by people (user) or by project keys (api_key).
+          schema:
+            type: string
+            enum: [user, api_key]
         - $ref: "#/components/parameters/PaginationLimit"
         - $ref: "#/components/parameters/PaginationOffset"
       responses:
@@ -1644,7 +1651,7 @@ paths:
     post:
       tags: [Webhooks]
       operationId: createWebhook
-      summary: Deliveries are POSTed as JSON with X-Primora-Event and X-Primora-Signature (sha256=<HMAC-SHA256 hex of the raw body, keyed by the webhook secret>). If no secret is supplied one is generated and returned once.
+      summary: Deliveries are POSTed as JSON with X-Grille-Event and X-Grille-Signature (sha256=<HMAC-SHA256 hex of the raw body, keyed by the webhook secret>). If no secret is supplied one is generated and returned once.
       security:
         - bearerAuth: []
         - apiKeyAuth: []
@@ -1799,7 +1806,7 @@ paths:
     post:
       tags: [Automation]
       operationId: createScheduledJob
-      summary: Runs a signed POST to the job URL on a cron schedule (standard 5-field cron or @every/@hourly descriptors). Payload is signed X-Primora-Signature like webhook deliveries; an empty secret generates one returned once. HTTPS required for public targets, HTTP allowed for private/self-hosted.
+      summary: Runs a signed POST to the job URL on a cron schedule (standard 5-field cron or @every/@hourly descriptors). Payload is signed X-Grille-Signature like webhook deliveries; an empty secret generates one returned once. HTTPS required for public targets, HTTP allowed for private/self-hosted.
       security:
         - bearerAuth: []
         - apiKeyAuth: []
@@ -2248,7 +2255,7 @@ paths:
     post:
       tags: [Inbound]
       operationId: createInboundHook
-      summary: Creates an inbound hook. `event` mode republishes bodies as `inbound.received` domain events; `job` mode triggers a scheduled-job run with the body as its payload. Set `secret` to require `X-Primora-Signature` (HMAC-SHA256 over the raw body).
+      summary: Creates an inbound hook. `event` mode republishes bodies as `inbound.received` domain events; `job` mode triggers a scheduled-job run with the body as its payload. Set `secret` to require `X-Grille-Signature` (HMAC-SHA256 over the raw body).
       security:
         - bearerAuth: []
         - apiKeyAuth: []
@@ -2297,7 +2304,7 @@ paths:
     post:
       tags: [Inbound]
       operationId: receiveInboundHook
-      summary: Public ingest endpoint — the URL token is the credential. Body must be JSON (max 256 KiB); sign with X-Primora-Signature when the hook has a secret.
+      summary: Public ingest endpoint — the URL token is the credential. Body must be JSON (max 256 KiB); sign with X-Grille-Signature when the hook has a secret.
       security: []
       parameters:
         - name: token
@@ -2305,7 +2312,7 @@ paths:
           required: true
           schema:
             type: string
-        - name: X-Primora-Signature
+        - name: X-Grille-Signature
           in: header
           schema:
             type: string
@@ -3438,7 +3445,14 @@ components:
         metadata:
           type: object
           additionalProperties: true
-      required: [id, created_at, action, resource_type, resource_id, request_id, metadata]
+        actor_type:
+          type: string
+          enum: [user, api_key, system]
+          description: Who made the change. system covers schedulers and actors deleted since.
+        actor_name:
+          type: string
+          description: Name of the person or API key. Empty for system.
+      required: [id, created_at, action, resource_type, resource_id, request_id, metadata, actor_type, actor_name]
     AuditLogListResponse:
       allOf:
         - $ref: "#/components/schemas/PaginationMetadata"
@@ -4194,7 +4208,7 @@ components:
           format: uri
         secret:
           type: string
-          description: HMAC key for X-Primora-Signature. Generated when omitted.
+          description: HMAC key for X-Grille-Signature. Generated when omitted.
         events:
           type: array
           items:
@@ -4226,7 +4240,7 @@ components:
           properties:
             secret:
               type: string
-              description: Plaintext secret — present only when Primora generated it. Store it; it cannot be recovered.
+              description: Plaintext secret — present only when Grille generated it. Store it; it cannot be recovered.
     WebhookListResponse:
       type: object
       properties:
@@ -4368,7 +4382,7 @@ components:
           description: Invoke this function on schedule instead of POSTing url.
         secret:
           type: string
-          description: HMAC key for X-Primora-Signature. Generated when omitted.
+          description: HMAC key for X-Grille-Signature. Generated when omitted.
         payload:
           type: object
           description: Static JSON payload delivered as data on every run.
@@ -4406,7 +4420,7 @@ components:
           properties:
             secret:
               type: string
-              description: Plaintext secret — present only when Primora generated it. Store it; it cannot be recovered.
+              description: Plaintext secret — present only when Grille generated it. Store it; it cannot be recovered.
     ScheduledJobListResponse:
       type: object
       properties:
@@ -4685,7 +4699,7 @@ components:
           description: Required when mode=function — invoked with the received body.
         secret:
           type: string
-          description: Optional — stored encrypted; callers must then sign bodies with X-Primora-Signature.
+          description: Optional — stored encrypted; callers must then sign bodies with X-Grille-Signature.
         enabled:
           type: boolean
       required: [name]

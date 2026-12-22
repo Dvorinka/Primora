@@ -39,7 +39,7 @@ func TestLocalStorePutOpenDeleteRoundTrip(t *testing.T) {
 		t.Fatalf("new local store: %v", err)
 	}
 
-	content := []byte("hello primora")
+	content := []byte("hello grille")
 	put, err := store.Put(context.Background(), "bucket-a", "docs/hello.txt", bytes.NewReader(content))
 	if err != nil {
 		t.Fatalf("put object: %v", err)

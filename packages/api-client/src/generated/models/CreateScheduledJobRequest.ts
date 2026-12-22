@@ -17,7 +17,7 @@ export type CreateScheduledJobRequest = {
      */
     function_id?: string;
     /**
-     * HMAC key for X-Primora-Signature. Generated when omitted.
+     * HMAC key for X-Grille-Signature. Generated when omitted.
      */
     secret?: string;
     /**

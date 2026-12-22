@@ -19,7 +19,7 @@ function projectDir(options: StackOptions): string {
   }
   throw new CliError(
     `No compose file in ${dir}.`,
-    "Run from a Primora deployment directory or pass --dir.",
+    "Run from a Grille deployment directory or pass --dir.",
   );
 }
 
@@ -59,7 +59,7 @@ export async function cmdStackUp(
   if (hadEnv && !options.force) {
     throw new CliError(
       `${envPath} already exists.`,
-      "Import it (`primora secrets import .env --overwrite`), remove it, or pass --force to swap it for the vault during this run.",
+      "Import it (`grille secrets import .env --overwrite`), remove it, or pass --force to swap it for the vault during this run.",
     );
   }
   const prior = hadEnv ? readFileSync(envPath) : undefined;
@@ -106,7 +106,7 @@ export async function cmdStackPull(options: StackOptions): Promise<void> {
   const dir = projectDir(options);
   const code = compose(dir, ["pull"]);
   if (code !== 0) process.exit(code);
-  success("Images updated — run `primora stack up` to apply.");
+  success("Images updated — run `grille stack up` to apply.");
 }
 
 /** Postgres dump via `compose exec`; for a full backup (DB + storage volume)
@@ -117,13 +117,13 @@ export async function cmdStackBackup(
   const dir = projectDir(options);
   const envFile = join(dir, ".env");
   const env = existsSync(envFile) ? parseEnvFile(envFile) : {};
-  const user = env.POSTGRES_USER ?? "primora";
-  const db = env.POSTGRES_DB ?? "primora";
+  const user = env.POSTGRES_USER ?? "grille";
+  const db = env.POSTGRES_DB ?? "grille";
 
   const outDir = options.out ?? join(dir, "backups");
   mkdirSync(outDir, { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-  const outPath = join(outDir, `primora-${stamp}.dump`);
+  const outPath = join(outDir, `grille-${stamp}.dump`);
 
   const res = spawnSync(
     "docker",
@@ -133,7 +133,7 @@ export async function cmdStackBackup(
   if (res.error || res.status !== 0) {
     throw new CliError(
       `pg_dump failed: ${res.error?.message ?? res.stderr?.toString().slice(0, 300) ?? `exit ${res.status}`}`,
-      "Is the stack running? `primora stack status`",
+      "Is the stack running? `grille stack status`",
     );
   }
   writeFileSync(outPath, res.stdout as Buffer, { mode: 0o600 });

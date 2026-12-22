@@ -1,10 +1,10 @@
 #!/bin/bash
 set -e
 
-# Primora Setup Script
+# Grille Setup Script
 # Simplified deployment for local and single-dev environments
 
-echo "🚀 Starting Primora Platform Setup..."
+echo "🚀 Starting Grille Platform Setup..."
 
 # Check dependencies
 if ! command -v docker &> /dev/null; then
@@ -33,11 +33,11 @@ if [ ! -f .env ]; then
     if [[ "$OSTYPE" == "darwin"* ]]; then
         sed -i '' "s/JWT_SECRET=change-me-super-long-jwt-secret/JWT_SECRET=$JWT_SECRET/g" .env
         sed -i '' "s/BETTER_AUTH_SECRET=change-me-super-long-better-auth-secret/BETTER_AUTH_SECRET=$BETTER_AUTH_SECRET/g" .env
-        sed -i '' "s/^PRIMORA_ENCRYPTION_KEY=.*/PRIMORA_ENCRYPTION_KEY=$ENCRYPTION_KEY/" .env
+        sed -i '' "s/^GRILLE_ENCRYPTION_KEY=.*/GRILLE_ENCRYPTION_KEY=$ENCRYPTION_KEY/" .env
     else
         sed -i "s/JWT_SECRET=change-me-super-long-jwt-secret/JWT_SECRET=$JWT_SECRET/g" .env
         sed -i "s/BETTER_AUTH_SECRET=change-me-super-long-better-auth-secret/BETTER_AUTH_SECRET=$BETTER_AUTH_SECRET/g" .env
-        sed -i "s/^PRIMORA_ENCRYPTION_KEY=.*/PRIMORA_ENCRYPTION_KEY=$ENCRYPTION_KEY/" .env
+        sed -i "s/^GRILLE_ENCRYPTION_KEY=.*/GRILLE_ENCRYPTION_KEY=$ENCRYPTION_KEY/" .env
     fi
     echo "✅ .env file created and secured."
 else
@@ -49,7 +49,7 @@ read -p "🌐 Enter your domain or IP (default: localhost): " DOMAIN
 DOMAIN=${DOMAIN:-localhost}
 
 # Plain HTTP for localhost/IPs; domains are presumed to sit behind a TLS
-# proxy (see DEPLOYMENT_GUIDE.md — Primora never terminates TLS itself).
+# proxy (see DEPLOYMENT_GUIDE.md — Grille never terminates TLS itself).
 if [[ "$DOMAIN" == "localhost" || "$DOMAIN" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     SCHEME="http"
 else
@@ -85,7 +85,7 @@ else
 fi
 
 echo ""
-echo "✨ Primora is now setting up in the background!"
+echo "✨ Grille is now setting up in the background!"
 echo "📡 Access your platform at: http://$DOMAIN"
 echo "📧 Check emails (Mailpit) at: http://$DOMAIN/mailpit"
 echo ""

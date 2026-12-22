@@ -13,30 +13,41 @@ import (
 
 const countAuditLogsForProject = `-- name: CountAuditLogsForProject :one
 SELECT COUNT(*)::BIGINT
-FROM core.audit_logs
-WHERE project_id = $1
+FROM core.audit_logs al
+WHERE al.project_id = $1
   AND (
-    NULLIF(TRIM($2), '') IS NULL
-    OR action ILIKE '%' || TRIM($2) || '%'
-    OR resource_type ILIKE '%' || TRIM($2) || '%'
-    OR resource_id ILIKE '%' || TRIM($2) || '%'
-    OR request_id ILIKE '%' || TRIM($2) || '%'
-    OR metadata::text ILIKE '%' || TRIM($2) || '%'
+    TRIM($2::text) = ''
+    OR al.action ILIKE '%' || TRIM($2::text) || '%'
+    OR al.resource_type ILIKE '%' || TRIM($2::text) || '%'
+    OR al.resource_id ILIKE '%' || TRIM($2::text) || '%'
+    OR al.request_id ILIKE '%' || TRIM($2::text) || '%'
+    OR al.metadata::text ILIKE '%' || TRIM($2::text) || '%'
   )
   AND (
-    NULLIF(TRIM($3), '') IS NULL
-    OR action ILIKE TRIM($3) || '%'
+    TRIM($3::text) = ''
+    OR al.action ILIKE TRIM($3::text) || '%'
+  )
+  AND (
+    $4::text = ''
+    OR ($4::text = 'api_key' AND al.actor_api_key_id IS NOT NULL)
+    OR ($4::text = 'user' AND al.actor_user_id IS NOT NULL)
   )
 `
 
 type CountAuditLogsForProjectParams struct {
-	ProjectID pgtype.UUID `json:"project_id"`
-	Btrim     string      `json:"btrim"`
-	Btrim_2   string      `json:"btrim_2"`
+	ProjectID    pgtype.UUID `json:"project_id"`
+	Search       string      `json:"search"`
+	ActionPrefix string      `json:"action_prefix"`
+	ActorType    string      `json:"actor_type"`
 }
 
 func (q *Queries) CountAuditLogsForProject(ctx context.Context, arg CountAuditLogsForProjectParams) (int64, error) {
-	row := q.db.QueryRow(ctx, countAuditLogsForProject, arg.ProjectID, arg.Btrim, arg.Btrim_2)
+	row := q.db.QueryRow(ctx, countAuditLogsForProject,
+		arg.ProjectID,
+		arg.Search,
+		arg.ActionPrefix,
+		arg.ActorType,
+	)
 	var column_1 int64
 	err := row.Scan(&column_1)
 	return column_1, err
@@ -109,60 +120,78 @@ func (q *Queries) CreateAuditLog(ctx context.Context, arg CreateAuditLogParams) 
 }
 
 const listAuditLogsForProject = `-- name: ListAuditLogsForProject :many
-SELECT id, organization_id, project_id, actor_user_id, actor_api_key_id, action, resource_type, resource_id, metadata, request_id, created_at FROM core.audit_logs
-WHERE project_id = $1
+SELECT
+  al.id, al.organization_id, al.project_id, al.actor_user_id, al.actor_api_key_id, al.action, al.resource_type, al.resource_id, al.metadata, al.request_id, al.created_at,
+  COALESCE(k.name, u.name, '')::text AS actor_name
+FROM core.audit_logs al
+LEFT JOIN core.api_keys k ON k.id = al.actor_api_key_id
+LEFT JOIN core.users u ON u.id = al.actor_user_id
+WHERE al.project_id = $1
   AND (
-    NULLIF(TRIM($2), '') IS NULL
-    OR action ILIKE '%' || TRIM($2) || '%'
-    OR resource_type ILIKE '%' || TRIM($2) || '%'
-    OR resource_id ILIKE '%' || TRIM($2) || '%'
-    OR request_id ILIKE '%' || TRIM($2) || '%'
-    OR metadata::text ILIKE '%' || TRIM($2) || '%'
+    TRIM($2::text) = ''
+    OR al.action ILIKE '%' || TRIM($2::text) || '%'
+    OR al.resource_type ILIKE '%' || TRIM($2::text) || '%'
+    OR al.resource_id ILIKE '%' || TRIM($2::text) || '%'
+    OR al.request_id ILIKE '%' || TRIM($2::text) || '%'
+    OR al.metadata::text ILIKE '%' || TRIM($2::text) || '%'
   )
   AND (
-    NULLIF(TRIM($3), '') IS NULL
-    OR action ILIKE TRIM($3) || '%'
+    TRIM($3::text) = ''
+    OR al.action ILIKE TRIM($3::text) || '%'
   )
-ORDER BY created_at DESC
-LIMIT $4
+  AND (
+    $4::text = ''
+    OR ($4::text = 'api_key' AND al.actor_api_key_id IS NOT NULL)
+    OR ($4::text = 'user' AND al.actor_user_id IS NOT NULL)
+  )
+ORDER BY al.created_at DESC
+LIMIT $6
 OFFSET $5
 `
 
 type ListAuditLogsForProjectParams struct {
-	ProjectID pgtype.UUID `json:"project_id"`
-	Btrim     string      `json:"btrim"`
-	Btrim_2   string      `json:"btrim_2"`
-	Limit     int32       `json:"limit"`
-	Offset    int32       `json:"offset"`
+	ProjectID    pgtype.UUID `json:"project_id"`
+	Search       string      `json:"search"`
+	ActionPrefix string      `json:"action_prefix"`
+	ActorType    string      `json:"actor_type"`
+	RowOffset    int32       `json:"row_offset"`
+	RowLimit     int32       `json:"row_limit"`
 }
 
-func (q *Queries) ListAuditLogsForProject(ctx context.Context, arg ListAuditLogsForProjectParams) ([]CoreAuditLog, error) {
+type ListAuditLogsForProjectRow struct {
+	CoreAuditLog CoreAuditLog `json:"core_audit_log"`
+	ActorName    string       `json:"actor_name"`
+}
+
+func (q *Queries) ListAuditLogsForProject(ctx context.Context, arg ListAuditLogsForProjectParams) ([]ListAuditLogsForProjectRow, error) {
 	rows, err := q.db.Query(ctx, listAuditLogsForProject,
 		arg.ProjectID,
-		arg.Btrim,
-		arg.Btrim_2,
-		arg.Limit,
-		arg.Offset,
+		arg.Search,
+		arg.ActionPrefix,
+		arg.ActorType,
+		arg.RowOffset,
+		arg.RowLimit,
 	)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []CoreAuditLog
+	var items []ListAuditLogsForProjectRow
 	for rows.Next() {
-		var i CoreAuditLog
+		var i ListAuditLogsForProjectRow
 		if err := rows.Scan(
-			&i.ID,
-			&i.OrganizationID,
-			&i.ProjectID,
-			&i.ActorUserID,
-			&i.ActorApiKeyID,
-			&i.Action,
-			&i.ResourceType,
-			&i.ResourceID,
-			&i.Metadata,
-			&i.RequestID,
-			&i.CreatedAt,
+			&i.CoreAuditLog.ID,
+			&i.CoreAuditLog.OrganizationID,
+			&i.CoreAuditLog.ProjectID,
+			&i.CoreAuditLog.ActorUserID,
+			&i.CoreAuditLog.ActorApiKeyID,
+			&i.CoreAuditLog.Action,
+			&i.CoreAuditLog.ResourceType,
+			&i.CoreAuditLog.ResourceID,
+			&i.CoreAuditLog.Metadata,
+			&i.CoreAuditLog.RequestID,
+			&i.CoreAuditLog.CreatedAt,
+			&i.ActorName,
 		); err != nil {
 			return nil, err
 		}

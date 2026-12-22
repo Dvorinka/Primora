@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import * as p from "@clack/prompts";
-import { SecretsService, type ProjectLogin } from "@primora/api-client";
+import { SecretsService, type ProjectLogin } from "@grille/api-client";
 
 import { loadConfig } from "../config.js";
 import { CliError, configureClient, requireAuth, requireProject } from "../http.js";
@@ -50,7 +50,7 @@ export async function cmdLoginsSet(app: string, options: LoginSetOptions): Promi
   }
   if (!username || password === undefined) {
     if (!process.stdin.isTTY) {
-      throw new CliError("Usage: primora logins set <app> --username <user> --password <password>");
+      throw new CliError("Usage: grille logins set <app> --username <user> --password <password>");
     }
   }
   if (!username) {
@@ -107,7 +107,7 @@ export async function cmdLoginsSet(app: string, options: LoginSetOptions): Promi
 async function pickRemote(projectId: string, message: string): Promise<string> {
   const { items } = await SecretsService.listProjectLogins({ projectId });
   if (!items.length) {
-    dim("No project logins — `primora logins set <app> --remote`.");
+    dim("No project logins — `grille logins set <app> --remote`.");
     process.exit(0);
   }
   const picked = await p.select({
@@ -151,10 +151,10 @@ export async function cmdLoginsGet(
   const vault = await unlockVault(options);
   const logins = loginsOf(vault);
   if (!app) {
-    if (!process.stdin.isTTY) throw new CliError("Usage: primora logins get <app>");
+    if (!process.stdin.isTTY) throw new CliError("Usage: grille logins get <app>");
     const names = Object.keys(logins).sort();
     if (!names.length) {
-      dim("No logins — `primora logins set <app>`.");
+      dim("No logins — `grille logins set <app>`.");
       return;
     }
     const picked = await p.select({
@@ -203,7 +203,7 @@ export async function cmdLoginsList(
       return;
     }
     if (!items.length) {
-      dim("No project logins — `primora logins set <app> --remote`.");
+      dim("No project logins — `grille logins set <app> --remote`.");
       return;
     }
     printTable(["APP", "USERNAME", "ORIGIN", "UPDATED"], items.map(remoteRow));
@@ -216,7 +216,7 @@ export async function cmdLoginsList(
     return;
   }
   if (!rows.length) {
-    dim("No logins — `primora logins set <app>`.");
+    dim("No logins — `grille logins set <app>`.");
     return;
   }
   printTable(
@@ -245,7 +245,7 @@ export async function cmdLoginsRemove(
   const vault = await unlockVault(options);
   const logins = loginsOf(vault);
   if (!app) {
-    if (!process.stdin.isTTY) throw new CliError("Usage: primora logins rm <app>");
+    if (!process.stdin.isTTY) throw new CliError("Usage: grille logins rm <app>");
     const names = Object.keys(logins).sort();
     if (!names.length) {
       dim("No logins.");

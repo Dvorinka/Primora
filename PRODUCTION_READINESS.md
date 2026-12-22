@@ -1,4 +1,4 @@
-# Primora Production Readiness
+# Grille Production Readiness
 
 Status checklist for self-hosted production use. Everything listed under
 "Hardened" is implemented and verified; "Known limits" is the honest
@@ -25,7 +25,7 @@ remainder.
   `restart: unless-stopped`; Dragonfly is pinned to `v2.0.0`; Mailpit lives
   only in `docker-compose.dev.yml`.
 - **Secrets** — `setup.sh` generates `JWT_SECRET`, `BETTER_AUTH_SECRET`, and
-  `PRIMORA_ENCRYPTION_KEY`; credentials and webhook secrets are AES-256
+  `GRILLE_ENCRYPTION_KEY`; credentials and webhook secrets are AES-256
   encrypted at rest.
 - **Release images** — GitHub release builds `linux/amd64` + `linux/arm64`
   via buildx/QEMU.
@@ -50,23 +50,23 @@ remainder.
 
 ## systemd timer for backups
 
-`/etc/systemd/system/primora-backup.service`:
+`/etc/systemd/system/grille-backup.service`:
 
 ```ini
 [Unit]
-Description=Primora backup
+Description=Grille backup
 
 [Service]
 Type=oneshot
-WorkingDirectory=/opt/primora
-ExecStart=/opt/primora/scripts/backup.sh
+WorkingDirectory=/opt/grille
+ExecStart=/opt/grille/scripts/backup.sh
 ```
 
-`/etc/systemd/system/primora-backup.timer`:
+`/etc/systemd/system/grille-backup.timer`:
 
 ```ini
 [Unit]
-Description=Nightly Primora backup
+Description=Nightly Grille backup
 
 [Timer]
 OnCalendar=*-*-* 03:17:00

@@ -9,8 +9,8 @@ import (
 
 	"github.com/google/uuid"
 
-	db "github.com/tdvorak/primora/apps/backend/internal/database/db"
-	"github.com/tdvorak/primora/apps/backend/internal/secrets"
+	db "github.com/tdvorak/grille/apps/backend/internal/database/db"
+	"github.com/tdvorak/grille/apps/backend/internal/secrets"
 )
 
 func testEncryptor(t *testing.T) *secrets.Encryptor {

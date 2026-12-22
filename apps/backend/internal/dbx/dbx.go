@@ -1,4 +1,4 @@
-// Package dbx bridges Primora to the DBX MCP server (@dbx-app/mcp-server).
+// Package dbx bridges Grille to the DBX MCP server (@dbx-app/mcp-server).
 // The server is spawned lazily as a persistent stdio subprocess; all database
 // inspection and queries flow through its tools.
 package dbx
@@ -65,7 +65,7 @@ func (d *Client) connect(ctx context.Context) (*mcp.ClientSession, error) {
 		cmd.Env = append(os.Environ(), "DBX_DATA_DIR="+d.dataDir)
 	}
 
-	client := mcp.NewClient(&mcp.Implementation{Name: "primora", Version: "0.2.0"}, nil)
+	client := mcp.NewClient(&mcp.Implementation{Name: "grille", Version: "0.2.0"}, nil)
 	sess, err := client.Connect(ctx, &mcp.CommandTransport{Command: cmd}, nil)
 	if err != nil {
 		d.lastErr = fmt.Sprintf("dbx spawn failed: %v %s", err, stderr.String())

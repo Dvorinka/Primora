@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/tdvorak/primora/apps/backend/internal/models"
+	"github.com/tdvorak/grille/apps/backend/internal/models"
 )
 
 func TestRequiredAPIKeyScope(t *testing.T) {

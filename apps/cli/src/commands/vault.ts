@@ -40,7 +40,7 @@ async function promptPassword(confirm: boolean): Promise<Uint8Array> {
 }
 
 async function readPassword(options: VaultPasswordOptions): Promise<Uint8Array | undefined> {
-  const env = process.env.PRIMORA_VAULT_PASSWORD;
+  const env = process.env.GRILLE_VAULT_PASSWORD;
   if (env) return new TextEncoder().encode(env);
   if (options.passwordFile) {
     const { readFileSync } = await import("node:fs");
@@ -51,7 +51,7 @@ async function readPassword(options: VaultPasswordOptions): Promise<Uint8Array |
 }
 
 /**
- * Open the vault: live session key → PRIMORA_VAULT_PASSWORD → --password-file →
+ * Open the vault: live session key → GRILLE_VAULT_PASSWORD → --password-file →
  * hidden prompt. The session is how agents and scripts use the vault without
  * ever seeing the password; everything else still proves the password.
  */
@@ -65,7 +65,7 @@ export async function unlockVault(options: VaultPasswordOptions): Promise<OpenVa
   if (!process.stdin.isTTY) {
     throw new CliError(
       "Vault is locked.",
-      "Run `primora vault unlock`, or set PRIMORA_VAULT_PASSWORD / pass --password-file.",
+      "Run `grille vault unlock`, or set GRILLE_VAULT_PASSWORD / pass --password-file.",
     );
   }
   const prompted = await promptPassword(false);
@@ -78,7 +78,7 @@ export async function cmdVaultInit(options: VaultPasswordOptions): Promise<void>
     if (!process.stdin.isTTY) {
       throw new CliError(
         "Vault password required.",
-        "Set PRIMORA_VAULT_PASSWORD or pass --password-file in non-interactive mode.",
+        "Set GRILLE_VAULT_PASSWORD or pass --password-file in non-interactive mode.",
       );
     }
     password = await promptPassword(true);
@@ -104,13 +104,13 @@ export async function cmdVaultUnlock(
       : (() => {
           throw new CliError(
             "Vault password required.",
-            "Set PRIMORA_VAULT_PASSWORD or pass --password-file.",
+            "Set GRILLE_VAULT_PASSWORD or pass --password-file.",
           );
         })());
   const vault = await withSpinner("Unlocking vault…", async () => openVault(password)); // proves the password before stashing the key
   const ttl = saveSessionKey(vault.key, Number(options.ttl ?? 900));
   success(`Vault unlocked for ${ttl}s — secrets usable without the password until expiry.`);
-  dim("`primora vault lock` revokes immediately.");
+  dim("`grille vault lock` revokes immediately.");
 }
 
 export async function cmdVaultLock(): Promise<void> {
@@ -143,7 +143,7 @@ export async function cmdVaultStatus(options: { json?: boolean }): Promise<void>
     return;
   }
   if (!exists) {
-    dim(`No vault at ${vaultPath()} — run \`primora vault init\`.`);
+    dim(`No vault at ${vaultPath()} — run \`grille vault init\`.`);
     return;
   }
   const remaining = exp ? Math.max(0, exp - Math.floor(Date.now() / 1000)) : 0;
@@ -162,5 +162,5 @@ export async function cmdVaultStatus(options: { json?: boolean }): Promise<void>
   for (const [k, v] of rows) {
     process.stdout.write(`${pc.dim(k.padEnd(width))}  ${v}\n`);
   }
-  if (!unlocked) dim(`\n\`primora vault unlock\` opens a session for agents and scripts.`);
+  if (!unlocked) dim(`\n\`grille vault unlock\` opens a session for agents and scripts.`);
 }

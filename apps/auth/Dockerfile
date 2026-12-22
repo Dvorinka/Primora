@@ -14,7 +14,7 @@ RUN npm ci
 
 COPY . .
 
-RUN npm run build --workspace @primora/auth
+RUN npm run build --workspace @grille/auth
 
 EXPOSE 3001
 

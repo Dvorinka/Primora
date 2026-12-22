@@ -6,7 +6,7 @@ import (
 )
 
 func TestValidLoginApp(t *testing.T) {
-	ok := []string{"primora", "MyApp", "app.local", "stripe-dashboard", "a"}
+	ok := []string{"grille", "MyApp", "app.local", "stripe-dashboard", "a"}
 	bad := []string{"", "has space", "http://localhost:3000", "/etc/passwd", "..", "-leading", "a/b"}
 	for _, app := range ok {
 		if !validLoginApp(app) {

@@ -1,5 +1,5 @@
 import * as p from "@clack/prompts";
-import { ProjectsService } from "@primora/api-client";
+import { ProjectsService } from "@grille/api-client";
 
 import { loadConfig } from "../config.js";
 import { configureClient, requireAuth, requireProject } from "../http.js";

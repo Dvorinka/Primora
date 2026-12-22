@@ -7,7 +7,7 @@ import { dim } from "../out.js";
 import { unlockVault, type VaultPasswordOptions } from "./vault.js";
 
 /**
- * `primora agent` — loopback credential broker. Wraps one child process with
+ * `grille agent` — loopback credential broker. Wraps one child process with
  * dummy tokens; the proxy attaches the real secret on the wire per grant.
  * The child (an AI agent, a script) never holds a real key.
  *
@@ -27,7 +27,7 @@ interface Preset extends Grant {
   env: (base: string) => Record<string, string>; // child env; base = http://127.0.0.1:port/<name>
 }
 
-const DUMMY = "primora-brokered";
+const DUMMY = "grille-brokered";
 const bearer = (s: string): [string, string] => ["authorization", `Bearer ${s}`];
 
 const PRESETS: Record<string, Preset> = {
@@ -102,7 +102,7 @@ async function proxy(
   const match = /^\/([a-z0-9_-]+)(\/.*)?$/i.exec(req.url ?? "");
   const entry = match ? grants.get(match[1].toLowerCase()) : undefined;
   if (!match || !entry) {
-    res.writeHead(404, { "content-type": "text/plain" }).end("primora agent: no grant for this route");
+    res.writeHead(404, { "content-type": "text/plain" }).end("grille agent: no grant for this route");
     return;
   }
   const suffix = match[2] ?? "/";
@@ -135,7 +135,7 @@ async function proxy(
     if (up.body) Readable.fromWeb(up.body as never).pipe(res);
     else res.end();
   } catch (e) {
-    res.writeHead(502).end(`primora agent: upstream error — ${(e as Error).message}`);
+    res.writeHead(502).end(`grille agent: upstream error — ${(e as Error).message}`);
   }
 }
 
@@ -145,7 +145,7 @@ export async function cmdAgent(options: AgentOptions): Promise<void> {
   if (!child.length) {
     throw new CliError(
       "No command given.",
-      "Usage: primora agent --anthropic VAULT_KEY [--ttl 900] -- <cmd>",
+      "Usage: grille agent --anthropic VAULT_KEY [--ttl 900] -- <cmd>",
     );
   }
 
@@ -196,7 +196,7 @@ export async function cmdAgent(options: AgentOptions): Promise<void> {
     if (!entry) {
       throw new CliError(
         `Secret "${w.secretName}" not in vault for grant "${w.name}".`,
-        `Run \`primora secrets set ${w.secretName}\` first.`,
+        `Run \`grille secrets set ${w.secretName}\` first.`,
       );
     }
     grants.set(w.name, { grant: w.grant, secret: entry.value });
@@ -213,7 +213,7 @@ export async function cmdAgent(options: AgentOptions): Promise<void> {
   const ttl = Math.min(Math.max(60, Number(options.ttl ?? 900)), 3600);
   const timer = setTimeout(() => {
     server.close();
-    process.stderr.write("primora agent: grant TTL expired — broker stopped\n");
+    process.stderr.write("grille agent: grant TTL expired — broker stopped\n");
     process.exit(0);
   }, ttl * 1000);
 

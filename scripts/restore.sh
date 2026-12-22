@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Primora restore: rebuilds the database and storage volume from a backup
+# Grille restore: rebuilds the database and storage volume from a backup
 # tarball produced by scripts/backup.sh.
 #
-#   ./scripts/restore.sh backups/primora-20260101-120000.tar.gz
+#   ./scripts/restore.sh backups/grille-20260101-120000.tar.gz
 #
 # DESTRUCTIVE: drops and recreates the target database's objects and
 # overwrites the storage volume. Stop the stack first:
@@ -12,10 +12,10 @@
 set -euo pipefail
 
 ARCHIVE="${1:?usage: restore.sh <backup.tar.gz>}"
-POSTGRES_CONTAINER="${POSTGRES_CONTAINER:-primora-postgres-1}"
-POSTGRES_USER="${POSTGRES_USER:-primora}"
-POSTGRES_DB="${POSTGRES_DB:-primora}"
-STORAGE_VOLUME="${STORAGE_VOLUME:-primora_backend_storage}"
+POSTGRES_CONTAINER="${POSTGRES_CONTAINER:-grille-postgres-1}"
+POSTGRES_USER="${POSTGRES_USER:-grille}"
+POSTGRES_DB="${POSTGRES_DB:-grille}"
+STORAGE_VOLUME="${STORAGE_VOLUME:-grille_backend_storage}"
 
 [ -f "$ARCHIVE" ] || { echo "no such archive: $ARCHIVE" >&2; exit 1; }
 docker exec "$POSTGRES_CONTAINER" true 2>/dev/null \

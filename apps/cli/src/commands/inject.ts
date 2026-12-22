@@ -5,12 +5,12 @@ import { dim } from "../out.js";
 import { parseEnvFile } from "./secrets.js";
 import { unlockVault, type VaultPasswordOptions } from "./vault.js";
 
-const REF_RE = /^primora:\/\/(.+)$/;
+const REF_RE = /^(?:grille|primora):\/\/(.+)$/;
 
 /**
- * `primora inject [--all] [--env-file PATH] -- <cmd>` — run one child process
+ * `grille inject [--all] [--env-file PATH] -- <cmd>` — run one child process
  * with vault secrets in its environment. Nothing written to disk, nothing in
- * argv; the parent shell is unchanged. `primora://NAME` values inside the
+ * argv; the parent shell is unchanged. `grille://NAME` values inside the
  * env-file resolve against the vault; literals stay literals.
  */
 export async function cmdInject(
@@ -20,7 +20,7 @@ export async function cmdInject(
   const sep = process.argv.indexOf("--");
   const child = sep >= 0 ? process.argv.slice(sep + 1) : [];
   if (!child.length) {
-    throw new CliError("No command given.", "Usage: primora inject [--all] [--env-file .env] -- <cmd>");
+    throw new CliError("No command given.", "Usage: grille inject [--all] [--env-file .env] -- <cmd>");
   }
 
   const vault = await unlockVault(options);
@@ -38,7 +38,7 @@ export async function cmdInject(
         continue;
       }
       const entry = vault.data.secrets[ref[1]];
-      if (!entry) throw new CliError(`Unresolved ref: primora://${ref[1]} in ${options.envFile}`);
+      if (!entry) throw new CliError(`Unresolved ref: grille://${ref[1]} in ${options.envFile}`);
       env[key] = entry.value;
     }
   }

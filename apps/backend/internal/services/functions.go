@@ -14,8 +14,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/tdvorak/primora/apps/backend/internal/database/db"
-	"github.com/tdvorak/primora/apps/backend/internal/models"
+	"github.com/tdvorak/grille/apps/backend/internal/database/db"
+	"github.com/tdvorak/grille/apps/backend/internal/models"
 )
 
 var functionNamePattern = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9_-]{0,63}$`)
@@ -68,7 +68,7 @@ func (r *execRunner) Run(ctx context.Context, runtime, code string, payload json
 		return FunctionResult{Status: "error", Stderr: "no functions runtime configured"}
 	}
 
-	dir, err := os.MkdirTemp("", "primora-fn-*")
+	dir, err := os.MkdirTemp("", "grille-fn-*")
 	if err != nil {
 		return FunctionResult{Status: "error", Stderr: err.Error()}
 	}
@@ -91,6 +91,9 @@ func (r *execRunner) Run(ctx context.Context, runtime, code string, payload json
 	}
 	cmd.Stdin = bytes.NewReader(payload)
 	cmd.Env = append(os.Environ(),
+		"GRILLE_PAYLOAD="+string(payload),
+		"GRILLE_FUNCTION_RUNTIME="+runtime,
+		// functions written before the rename read these
 		"PRIMORA_PAYLOAD="+string(payload),
 		"PRIMORA_FUNCTION_RUNTIME="+runtime,
 	)

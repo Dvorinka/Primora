@@ -78,28 +78,28 @@ fn open_vault(app: &AppHandle) {
         return;
     }
     let _ = WebviewWindowBuilder::new(app, "vault", WebviewUrl::App("vault.html".into()))
-        .title("Primora — Secrets Vault")
+        .title("Grille — Secrets Vault")
         .inner_size(780.0, 620.0)
         .min_inner_size(560.0, 420.0)
         .center()
         .build();
 }
 
-/// The vault lives in the CLI — the desktop proxies the `primora` binary so
+/// The vault lives in the CLI — the desktop proxies the `grille` binary so
 /// both surfaces operate on the same vault file, one crypto implementation.
 /// Passwords travel via env, secret values via stdin; never via argv.
 fn run_cli(args: &[&str], stdin_data: Option<&str>, password: Option<&str>) -> Result<String, String> {
-    let bin = std::env::var("PRIMORA_CLI").unwrap_or_else(|_| "primora".into());
+    let bin = std::env::var("GRILLE_CLI").unwrap_or_else(|_| "grille".into());
     let mut cmd = Command::new(&bin);
     cmd.args(args)
         .stdin(if stdin_data.is_some() { Stdio::piped() } else { Stdio::null() })
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     if let Some(pw) = password {
-        cmd.env("PRIMORA_VAULT_PASSWORD", pw);
+        cmd.env("GRILLE_VAULT_PASSWORD", pw);
     }
     let mut child = cmd.spawn().map_err(|_| {
-        "primora CLI not found on PATH — install it: npm i -g @primora/cli".to_string()
+        "grille CLI not found on PATH — install it: npm i -g @grille/cli".to_string()
     })?;
     if let Some(data) = stdin_data {
         child
@@ -119,7 +119,7 @@ fn run_cli(args: &[&str], stdin_data: Option<&str>, password: Option<&str>) -> R
 
 #[tauri::command]
 fn vault_probe() -> bool {
-    let bin = std::env::var("PRIMORA_CLI").unwrap_or_else(|_| "primora".into());
+    let bin = std::env::var("GRILLE_CLI").unwrap_or_else(|_| "grille".into());
     Command::new(bin)
         .arg("--version")
         .stdin(Stdio::null())
@@ -257,7 +257,7 @@ pub fn run() {
             vault_login_rm,
         ])
         .setup(|app| {
-            let show = MenuItem::with_id(app, "show", "Show Primora", true, None::<&str>)?;
+            let show = MenuItem::with_id(app, "show", "Show Grille", true, None::<&str>)?;
             let vault_item = MenuItem::with_id(app, "vault", "Secrets Vault…", true, None::<&str>)?;
             let change = MenuItem::with_id(app, "change_server", "Change Server…", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
@@ -265,7 +265,7 @@ pub fn run() {
 
             let mut tray = TrayIconBuilder::new()
                 .menu(&menu)
-                .tooltip("Primora")
+                .tooltip("Grille")
                 .on_menu_event(|app, event| match event.id().as_ref() {
                     "show" => show_main(app),
                     "vault" => open_vault(app),
@@ -309,5 +309,5 @@ pub fn run() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("error while running Primora desktop");
+        .expect("error while running Grille desktop");
 }

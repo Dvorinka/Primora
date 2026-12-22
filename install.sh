@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Primora one-line installer.
+# Grille one-line installer.
 #
 #   curl -fsSL https://raw.githubusercontent.com/Dvorinka/Primora/master/install.sh | bash
 #
-# Installs into ./primora (override with PRIMORA_DIR). On a fresh install,
+# Installs into ./grille (override with GRILLE_DIR). On a fresh install,
 # interactive shells get one question — the URL the app will be opened on
 # (domain or IP, optional port). Non-interactive:
-#   PUBLIC_URL=https://primora.example.com bash install.sh
+#   PUBLIC_URL=https://grille.example.com bash install.sh
 #   DOMAIN=192.168.1.50 NGINX_PORT=8085 bash install.sh   (legacy form)
 #
-# https URLs mean TLS terminates at your own proxy in front of Primora's
+# https URLs mean TLS terminates at your own proxy in front of Grille's
 # bundled nginx (which always speaks http on NGINX_PORT).
 #
 # Pulls prebuilt GHCR images when available; otherwise downloads the source
@@ -18,8 +18,8 @@
 set -euo pipefail
 
 REPO="Dvorinka/Primora"
-REF="${PRIMORA_REF:-master}"
-DIR="${PRIMORA_DIR:-primora}"
+REF="${GRILLE_REF:-master}"
+DIR="${GRILLE_DIR:-grille}"
 NGINX_PORT="${NGINX_PORT:-80}"
 PUBLIC_URL="${PUBLIC_URL:-}"
 
@@ -66,7 +66,7 @@ else
     # Never `exec ... 2>/dev/null` here — exec redirections persist and would
     # silence stderr, including the read prompt below, for the whole script.
     if true 2>/dev/null </dev/tty; then
-      read -rp "URL where you'll open Primora (domain or IP, e.g. https://primora.example.com) [$DEFAULT_URL]: " PUBLIC_URL </dev/tty || true
+      read -rp "URL where you'll open Grille (domain or IP, e.g. https://grille.example.com) [$DEFAULT_URL]: " PUBLIC_URL </dev/tty || true
     fi
     PUBLIC_URL="${PUBLIC_URL:-$DEFAULT_URL}"
   fi
@@ -103,10 +103,10 @@ else
   DB_PASSWORD=$(openssl rand -hex 16)
 
   "${SED[@]}" "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$DB_PASSWORD|" .env
-  "${SED[@]}" "s|postgres://primora:primora@|postgres://primora:$DB_PASSWORD@|" .env
+  "${SED[@]}" "s|postgres://grille:grille@|postgres://grille:$DB_PASSWORD@|" .env
   "${SED[@]}" "s|^JWT_SECRET=.*|JWT_SECRET=$JWT_SECRET|" .env
   "${SED[@]}" "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$BETTER_AUTH_SECRET|" .env
-  "${SED[@]}" "s|^PRIMORA_ENCRYPTION_KEY=.*|PRIMORA_ENCRYPTION_KEY=$ENCRYPTION_KEY|" .env
+  "${SED[@]}" "s|^GRILLE_ENCRYPTION_KEY=.*|GRILLE_ENCRYPTION_KEY=$ENCRYPTION_KEY|" .env
   "${SED[@]}" "s|^NGINX_PORT=.*|NGINX_PORT=$NGINX_PORT|" .env
 
   # Every public URL var (VITE_APP_URL, BETTER_AUTH_URL, AUTH_BASE_URL,
@@ -123,9 +123,9 @@ fi
 # Compose v5 skips `pull` for services that declare build:, so fetch the
 # prebuilt images directly. --no-build keeps `up` from rebuilding them.
 GHCR_OWNER=$(echo "$REPO" | cut -d/ -f1 | tr '[:upper:]' '[:lower:]')
-if docker pull "ghcr.io/$GHCR_OWNER/primora-backend:latest" \
-  && docker pull "ghcr.io/$GHCR_OWNER/primora-auth:latest" \
-  && docker pull "ghcr.io/$GHCR_OWNER/primora-frontend:latest"; then
+if docker pull "ghcr.io/$GHCR_OWNER/grille-backend:latest" \
+  && docker pull "ghcr.io/$GHCR_OWNER/grille-auth:latest" \
+  && docker pull "ghcr.io/$GHCR_OWNER/grille-frontend:latest"; then
   info "Starting prebuilt images"
   # The source tree isn't downloaded on this path — strip build: blocks so a
   # later `compose build`/`up --build` can't fail on missing apps/*/Dockerfile.
@@ -139,12 +139,12 @@ else
   docker compose up -d --build
 fi
 
-info "Primora is starting"
+info "Grille is starting"
 echo "  Dashboard:  $PUBLIC_URL"
 echo "  Health:     $PUBLIC_URL/api/v1/health/liveness"
 echo "  Logs:       cd $DIR && docker compose logs -f"
 echo "  Stop:       cd $DIR && docker compose down"
 if [[ "$PUBLIC_URL" == https://* ]]; then
   echo
-  echo "  Primora listens on http port $NGINX_PORT — point your TLS proxy there."
+  echo "  Grille listens on http port $NGINX_PORT — point your TLS proxy there."
 fi

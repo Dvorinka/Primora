@@ -7,9 +7,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/tdvorak/primora/apps/backend/internal/middleware"
-	apperrors "github.com/tdvorak/primora/apps/backend/internal/response"
-	"github.com/tdvorak/primora/apps/backend/internal/services"
+	"github.com/tdvorak/grille/apps/backend/internal/middleware"
+	apperrors "github.com/tdvorak/grille/apps/backend/internal/response"
+	"github.com/tdvorak/grille/apps/backend/internal/services"
 )
 
 // instancePublic serves unauthenticated bootstrap state to the login page.
@@ -36,9 +36,9 @@ func (h *HTTPHandler) instancePublic(c *gin.Context) {
 }
 
 // managedSocialProviders mirrors the auth service's managed gate: OAuth only
-// exists when PRIMORA_MANAGED=true and the provider's client id is set.
+// exists when GRILLE_MANAGED=true and the provider's client id is set.
 func managedSocialProviders() []string {
-	if os.Getenv("PRIMORA_MANAGED") != "true" {
+	if os.Getenv("GRILLE_MANAGED") != "true" {
 		return []string{}
 	}
 	providers := []string{}

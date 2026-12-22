@@ -1,10 +1,10 @@
 {
-  "name": "@primora/cli",
+  "name": "@grille/cli",
   "version": "0.6.0",
-  "description": "Primora command-line client",
+  "description": "Grille command-line client",
   "type": "module",
   "bin": {
-    "primora": "dist/cli.js"
+    "grille": "dist/cli.js"
   },
   "files": [
     "dist"
@@ -26,7 +26,7 @@
     "picocolors": "^1.1.1"
   },
   "devDependencies": {
-    "@primora/api-client": "0.5.0",
+    "@grille/api-client": "0.5.0",
     "@types/node": "^24.0.0",
     "esbuild": "^0.27.4",
     "typescript": "^5.9.2"

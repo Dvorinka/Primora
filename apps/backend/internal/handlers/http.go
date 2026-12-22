@@ -14,11 +14,11 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	db "github.com/tdvorak/primora/apps/backend/internal/database/db"
-	"github.com/tdvorak/primora/apps/backend/internal/middleware"
-	"github.com/tdvorak/primora/apps/backend/internal/observability"
-	apperrors "github.com/tdvorak/primora/apps/backend/internal/response"
-	"github.com/tdvorak/primora/apps/backend/internal/services"
+	db "github.com/tdvorak/grille/apps/backend/internal/database/db"
+	"github.com/tdvorak/grille/apps/backend/internal/middleware"
+	"github.com/tdvorak/grille/apps/backend/internal/observability"
+	apperrors "github.com/tdvorak/grille/apps/backend/internal/response"
+	"github.com/tdvorak/grille/apps/backend/internal/services"
 )
 
 type HTTPHandler struct {
@@ -986,12 +986,17 @@ func (h *HTTPHandler) auditLogs(c *gin.Context) {
 	}
 	query := strings.TrimSpace(c.Query("q"))
 	action := strings.TrimSpace(c.Query("action"))
-	result, err := h.Platform.ListAuditLogs(c.Request.Context(), actor, projectID, query, action, limit, offset)
+	actorType := strings.TrimSpace(c.Query("actor_type"))
+	if actorType != "" && actorType != "user" && actorType != "api_key" {
+		apperrors.Abort(c, http.StatusBadRequest, "invalid_actor_type", "actor_type must be user or api_key")
+		return
+	}
+	result, err := h.Platform.ListAuditLogs(c.Request.Context(), actor, projectID, query, action, actorType, limit, offset)
 	if err != nil {
 		h.handleError(c, err)
 		return
 	}
-	total, err := h.Platform.CountAuditLogs(c.Request.Context(), actor, projectID, query, action)
+	total, err := h.Platform.CountAuditLogs(c.Request.Context(), actor, projectID, query, action, actorType)
 	if err != nil {
 		h.handleError(c, err)
 		return

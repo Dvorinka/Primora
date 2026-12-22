@@ -26,7 +26,7 @@ type S3Config struct {
 	Bucket          string
 	AccessKeyID     string
 	SecretAccessKey string
-	Prefix          string // optional key prefix, e.g. "primora/"
+	Prefix          string // optional key prefix, e.g. "grille/"
 	PathStyle       bool   // bucket/key path style (MinIO, Garage) vs virtual-hosted
 	// PublicEndpoint rewrites presigned-URL hosts for clients that can't
 	// reach Endpoint (e.g. minio:9000 inside compose). Signature binds the
@@ -126,7 +126,7 @@ func bodyWithLength(r io.Reader) (io.Reader, int64, func(), error) {
 		}
 		return r, size, nop, nil
 	}
-	tmp, err := os.CreateTemp("", "primora-s3-put-*")
+	tmp, err := os.CreateTemp("", "grille-s3-put-*")
 	if err != nil {
 		return nil, 0, nil, fmt.Errorf("spool object body: %w", err)
 	}

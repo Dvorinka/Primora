@@ -18,9 +18,9 @@ jobs:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_USER: primora_test
+          POSTGRES_USER: grille_test
           POSTGRES_PASSWORD: test
-          POSTGRES_DB: primora_test
+          POSTGRES_DB: grille_test
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -41,7 +41,7 @@ jobs:
       - name: Run backend tests
         working-directory: apps/backend
         env:
-          DATABASE_URL: postgres://primora_test:test@localhost:5432/primora_test?sslmode=disable
+          DATABASE_URL: postgres://grille_test:test@localhost:5432/grille_test?sslmode=disable
         run: go test -v ./...
 
   frontend-tests:
@@ -61,7 +61,7 @@ jobs:
         run: npm ci
       
       - name: Run frontend tests
-        run: npm run test --workspace @primora/frontend
+        run: npm run test --workspace @grille/frontend
       
       - name: TypeScript check
         run: npm run typecheck:frontend
@@ -89,10 +89,10 @@ jobs:
         run: npm ci
       
       - name: Build frontend
-        run: npm run build --workspace @primora/frontend
+        run: npm run build --workspace @grille/frontend
       
       - name: Build auth
-        run: npm run build --workspace @primora/auth
+        run: npm run build --workspace @grille/auth
       
       - name: Build backend
         working-directory: apps/backend
@@ -118,16 +118,16 @@ jobs:
           file: apps/${{ matrix.app }}/Dockerfile
           push: false
           load: true
-          tags: primora-${{ matrix.app }}:test
+          tags: grille-${{ matrix.app }}:test
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
       - name: Smoke check ${{ matrix.app }} image contents
         run: |
           case "${{ matrix.app }}" in
-            backend)  docker run --rm --entrypoint sh primora-backend:test -c 'test -x /usr/local/bin/primora-backend && test -x /usr/local/bin/dbx-mcp' ;;
-            auth)     docker run --rm --entrypoint sh primora-auth:test -c 'test -f /workspace/apps/auth/dist/index.js' ;;
-            frontend) docker run --rm --entrypoint sh primora-frontend:test -c 'test -f /usr/share/nginx/html/index.html' ;;
+            backend)  docker run --rm --entrypoint sh grille-backend:test -c 'test -x /usr/local/bin/grille-backend && test -x /usr/local/bin/dbx-mcp' ;;
+            auth)     docker run --rm --entrypoint sh grille-auth:test -c 'test -f /workspace/apps/auth/dist/index.js' ;;
+            frontend) docker run --rm --entrypoint sh grille-frontend:test -c 'test -f /usr/share/nginx/html/index.html' ;;
           esac
 
       # Trivy via its container image — the action's binary installer is
@@ -139,7 +139,7 @@ jobs:
           aquasec/trivy:0.65.0
           image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0
           --format table
-          primora-${{ matrix.app }}:test
+          grille-${{ matrix.app }}:test
 
   docker-publish:
     name: Publish edge images
@@ -174,8 +174,8 @@ jobs:
           file: apps/${{ matrix.app }}/Dockerfile
           push: true
           tags: |
-            ghcr.io/${{ env.GHCR_OWNER }}/primora-${{ matrix.app }}:edge
-            ghcr.io/${{ env.GHCR_OWNER }}/primora-${{ matrix.app }}:sha-${{ github.sha }}
+            ghcr.io/${{ env.GHCR_OWNER }}/grille-${{ matrix.app }}:edge
+            ghcr.io/${{ env.GHCR_OWNER }}/grille-${{ matrix.app }}:sha-${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
@@ -187,9 +187,9 @@ jobs:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_USER: primora_test
+          POSTGRES_USER: grille_test
           POSTGRES_PASSWORD: test
-          POSTGRES_DB: primora_test
+          POSTGRES_DB: grille_test
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -213,17 +213,17 @@ jobs:
       - name: Migrations up
         run: |
           goose -dir apps/backend/db/migrations \
-            postgres "postgres://primora_test:test@localhost:5432/primora_test?sslmode=disable" up
+            postgres "postgres://grille_test:test@localhost:5432/grille_test?sslmode=disable" up
 
       - name: Migrations reset (all downs)
         run: |
           goose -dir apps/backend/db/migrations \
-            postgres "postgres://primora_test:test@localhost:5432/primora_test?sslmode=disable" reset
+            postgres "postgres://grille_test:test@localhost:5432/grille_test?sslmode=disable" reset
 
       - name: Migrations up again (idempotent re-apply)
         run: |
           goose -dir apps/backend/db/migrations \
-            postgres "postgres://primora_test:test@localhost:5432/primora_test?sslmode=disable" up
+            postgres "postgres://grille_test:test@localhost:5432/grille_test?sslmode=disable" up
 
   e2e-smoke:
     name: Compose E2E Smoke

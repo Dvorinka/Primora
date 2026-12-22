@@ -10,16 +10,16 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/tdvorak/primora/apps/backend/internal/middleware"
-	apperrors "github.com/tdvorak/primora/apps/backend/internal/response"
-	"github.com/tdvorak/primora/apps/backend/internal/services"
+	"github.com/tdvorak/grille/apps/backend/internal/middleware"
+	apperrors "github.com/tdvorak/grille/apps/backend/internal/response"
+	"github.com/tdvorak/grille/apps/backend/internal/services"
 )
 
 // ingestCORS — SDKs send telemetry from arbitrary origins (browsers, phones,
 // desktops), so this one route allows any origin.
 func ingestCORS(c *gin.Context) {
 	c.Header("Access-Control-Allow-Origin", "*")
-	c.Header("Access-Control-Allow-Headers", "Content-Type, X-Primora-Key, X-API-Key, Authorization")
+	c.Header("Access-Control-Allow-Headers", "Content-Type, X-Grille-Key, X-Primora-Key, X-API-Key, Authorization")
 	c.Header("Access-Control-Allow-Methods", "POST")
 }
 
@@ -35,7 +35,7 @@ func (h *HTTPHandler) ingest(c *gin.Context) {
 		return
 	}
 	if actor.APIKeyID == nil || actor.ProjectID == nil {
-		apperrors.Abort(c, http.StatusUnauthorized, "api_key_required", "ingest requires a project API key (X-Primora-Key)")
+		apperrors.Abort(c, http.StatusUnauthorized, "api_key_required", "ingest requires a project API key (X-Grille-Key)")
 		return
 	}
 	raw, err := c.GetRawData()

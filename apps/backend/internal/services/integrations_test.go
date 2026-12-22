@@ -10,7 +10,7 @@ import (
 
 	"github.com/google/uuid"
 
-	db "github.com/tdvorak/primora/apps/backend/internal/database/db"
+	db "github.com/tdvorak/grille/apps/backend/internal/database/db"
 )
 
 func TestSignBodyMatchesReceiverVerification(t *testing.T) {
@@ -69,7 +69,7 @@ func TestNormalizeWebhookURL(t *testing.T) {
 		"https://hooks.example.com/x",
 		"http://localhost:9000/sink",
 		"http://127.0.0.1:9000/sink",
-		"http://primora-sink:9000/",
+		"http://grille-sink:9000/",
 		"http://192.168.1.40:8080/hook",
 		"http://nas.internal/events",
 	}

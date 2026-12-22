@@ -12,7 +12,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/tdvorak/primora/apps/backend/internal/models"
+	"github.com/tdvorak/grille/apps/backend/internal/models"
 )
 
 // rybbitClient is a read-only client for a self-hosted Rybbit instance's

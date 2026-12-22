@@ -63,18 +63,18 @@ func (m *Metrics) GetStats() map[string]any {
 func (m *Metrics) RenderPrometheus() string {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
-	return fmt.Sprintf(`# HELP primora_http_requests_total Total HTTP requests handled.
-# TYPE primora_http_requests_total counter
-primora_http_requests_total %d
-# HELP primora_http_request_errors_total HTTP requests that ended in a 5xx response.
-# TYPE primora_http_request_errors_total counter
-primora_http_request_errors_total %d
-# HELP primora_http_active_requests Requests currently in flight.
-# TYPE primora_http_active_requests gauge
-primora_http_active_requests %d
-# HELP primora_http_request_duration_ms_sum Sum of request durations in milliseconds.
-# TYPE primora_http_request_duration_ms_sum counter
-primora_http_request_duration_ms_sum %d
+	return fmt.Sprintf(`# HELP grille_http_requests_total Total HTTP requests handled.
+# TYPE grille_http_requests_total counter
+grille_http_requests_total %d
+# HELP grille_http_request_errors_total HTTP requests that ended in a 5xx response.
+# TYPE grille_http_request_errors_total counter
+grille_http_request_errors_total %d
+# HELP grille_http_active_requests Requests currently in flight.
+# TYPE grille_http_active_requests gauge
+grille_http_active_requests %d
+# HELP grille_http_request_duration_ms_sum Sum of request durations in milliseconds.
+# TYPE grille_http_request_duration_ms_sum counter
+grille_http_request_duration_ms_sum %d
 `,
 		m.requestCount, m.errorCount, m.activeRequests, m.totalResponseTime.Milliseconds())
 }

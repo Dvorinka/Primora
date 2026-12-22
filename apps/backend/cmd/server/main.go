@@ -4,7 +4,7 @@ import (
 	"context"
 	"log"
 
-	"github.com/tdvorak/primora/apps/backend/internal/app"
+	"github.com/tdvorak/grille/apps/backend/internal/app"
 )
 
 func main() {

@@ -6,9 +6,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/tdvorak/primora/apps/backend/internal/middleware"
-	apperrors "github.com/tdvorak/primora/apps/backend/internal/response"
-	"github.com/tdvorak/primora/apps/backend/internal/services"
+	"github.com/tdvorak/grille/apps/backend/internal/middleware"
+	apperrors "github.com/tdvorak/grille/apps/backend/internal/response"
+	"github.com/tdvorak/grille/apps/backend/internal/services"
 )
 
 func (h *HTTPHandler) loginError(c *gin.Context, err error) {

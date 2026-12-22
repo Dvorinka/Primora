@@ -10,10 +10,10 @@
     "allowSyntheticDefaultImports": true,
     "baseUrl": ".",
     "paths": {
-      "@primora/shared-types": [
+      "@grille/shared-types": [
         "packages/shared-types/src"
       ],
-      "@primora/api-client": [
+      "@grille/api-client": [
         "packages/api-client/src"
       ]
     }

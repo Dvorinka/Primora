@@ -1,5 +1,5 @@
 {
-  "name": "primora",
+  "name": "grille",
   "version": "0.8.5",
   "private": true,
   "packageManager": "npm@9.2.0",
@@ -9,9 +9,9 @@
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
-    "dev:auth": "npm run dev --workspace @primora/auth",
-    "dev:frontend": "npm run dev --workspace @primora/frontend",
-    "generate:client": "npm run generate --workspace @primora/api-client",
+    "dev:auth": "npm run dev --workspace @grille/auth",
+    "dev:frontend": "npm run dev --workspace @grille/frontend",
+    "generate:client": "npm run generate --workspace @grille/api-client",
     "generate:sqlc": "cd apps/backend && go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.29.0 generate",
     "test:backend": "cd apps/backend && go test ./...",
     "typecheck:frontend": "cd apps/frontend && npx tsc -p tsconfig.json --noEmit",

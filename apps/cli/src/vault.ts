@@ -18,12 +18,12 @@
 // ponytail: single credential slot, no duress/decoy, no Shamir — those are
 // coercion-resistance features, not a CLI secrets problem.
 import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { xchacha20poly1305 } from "@noble/ciphers/chacha.js";
 import { argon2id } from "@noble/hashes/argon2.js";
 
+import { configDir } from "./config.js";
 import { CliError } from "./http.js";
 
 export interface SecretEntry {
@@ -62,15 +62,10 @@ const KDF = { m: 65536, t: 3, p: 4 } as const;
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
-export function configDir(): string {
-  return (
-    process.env.PRIMORA_CONFIG_DIR ??
-    join(process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config"), "primora")
-  );
-}
+export { configDir };
 
 export function vaultPath(): string {
-  return process.env.PRIMORA_VAULT ?? join(configDir(), "vault.bin");
+  return process.env.GRILLE_VAULT ?? join(configDir(), "vault.bin");
 }
 
 export function vaultExists(): boolean {
@@ -89,7 +84,7 @@ interface SessionFile {
 }
 
 function sessionPath(): string {
-  return process.env.PRIMORA_VAULT_SESSION ?? join(configDir(), "vault.session");
+  return process.env.GRILLE_VAULT_SESSION ?? join(configDir(), "vault.session");
 }
 
 /** Session key if one exists and is unexpired; expired files are removed. */
@@ -150,7 +145,7 @@ export function vaultHeader(): { m: number; t: number; p: number } | undefined {
   if (!existsSync(path)) return undefined;
   const buf = readFileSync(path);
   if (buf.length < HEADER_LEN || buf.subarray(0, 8).toString("latin1") !== MAGIC) {
-    throw new CliError(`Not a primora vault: ${path}`);
+    throw new CliError(`Not a grille vault: ${path}`);
   }
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   return { m: dv.getUint32(9, true), t: dv.getUint32(13, true), p: dv.getUint32(17, true) };
@@ -167,11 +162,11 @@ interface ParsedFile {
 function parseFile(): ParsedFile {
   const path = vaultPath();
   if (!existsSync(path)) {
-    throw new CliError("No vault found.", "Run `primora vault init` first.");
+    throw new CliError("No vault found.", "Run `grille vault init` first.");
   }
   const buf = readFileSync(path);
   if (buf.length < HEADER_LEN + 16 || buf.subarray(0, 8).toString("latin1") !== MAGIC) {
-    throw new CliError(`Not a primora vault: ${path}`);
+    throw new CliError(`Not a grille vault: ${path}`);
   }
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   if (dv.getUint8(8) !== KDF_ARGON2ID || dv.getUint8(21) !== AEAD_XCHACHA) {
@@ -253,7 +248,7 @@ export function createVault(password: Uint8Array): void {
   if (existsSync(path)) {
     throw new CliError(
       `Vault already exists: ${path}`,
-      "Use `primora secrets:*` — or remove the file to start over.",
+      "Use `grille secrets:*` — or remove the file to start over.",
     );
   }
   const salt = crypto.getRandomValues(new Uint8Array(16));

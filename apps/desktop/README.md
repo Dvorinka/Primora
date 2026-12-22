@@ -1,6 +1,6 @@
-# @primora/desktop
+# @grille/desktop
 
-Tauri 2 shell around a self-hosted Primora deployment. On first run it asks for
+Tauri 2 shell around a self-hosted Grille deployment. On first run it asks for
 the deployment URL; after that the webview renders the same SolidJS console the
 server serves. Nothing is embedded — no backend, no database. The self-hosted
 model is preserved.
@@ -14,18 +14,18 @@ model is preserved.
 ## Run
 
 ```bash
-npm run dev --workspace @primora/desktop      # dev window (debug build)
-npm run bundle --workspace @primora/desktop   # release bundles → src-tauri/target/release/bundle
+npm run dev --workspace @grille/desktop      # dev window (debug build)
+npm run bundle --workspace @grille/desktop   # release bundles → src-tauri/target/release/bundle
 ```
 
 ## Notes
 
 - Config lives at `~/.config/dev.tdvorak.primora/config.json` — one field, `server_url`.
-- System tray: **Show Primora**, **Change Server…** (clears the URL, back to the
+- System tray: **Show Grille**, **Change Server…** (clears the URL, back to the
   connect screen), **Quit**. Closing the window hides to the tray; a second
   launch focuses the existing window (single-instance).
 - The connect screen only checks that the host answers; if the URL turns out not
-  to be a Primora deployment, use the tray's Change Server.
+  to be a Grille deployment, use the tray's Change Server.
 - macOS blocks plain-HTTP loads to non-localhost hosts (ATS). Use HTTPS, or
   `http://localhost` for a local deployment.
 
@@ -37,12 +37,12 @@ add/delete, `.env` import. Values are never displayed; copy goes straight to the
 clipboard.
 
 The desktop app does not reimplement the vault: IPC commands shell out to the
-`primora` binary on PATH (`PRIMORA_CLI` overrides the binary path). One vault
+`grille` binary on PATH (`GRILLE_CLI` overrides the binary path). One vault
 file, one crypto implementation — terminal and desktop always agree. Requires
-`npm i -g @primora/cli`; without it the window shows install instructions.
+`npm i -g @grille/cli`; without it the window shows install instructions.
 
-Injection and the credential broker stay CLI-only (`primora inject`,
-`primora agent`).
+Injection and the credential broker stay CLI-only (`grille inject`,
+`grille agent`).
 - Deep links / push notifications: deliberately omitted — nothing needs them yet.
 
 ## Auto-updates

@@ -1,5 +1,5 @@
 import * as p from "@clack/prompts";
-import { PlatformService } from "@primora/api-client";
+import { PlatformService } from "@grille/api-client";
 
 import { loadConfig, saveConfig } from "../config.js";
 import { configureClient, requireAuth } from "../http.js";
@@ -42,7 +42,7 @@ export async function cmdUse(options: UseOptions): Promise<void> {
   const me = await PlatformService.getMe();
   const orgs = me.organizations;
   if (orgs.length === 0) {
-    dim("No organizations yet — create one with `primora orgs create <name>`.");
+    dim("No organizations yet — create one with `grille orgs create <name>`.");
     return;
   }
 

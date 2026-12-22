@@ -11,9 +11,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
-	"github.com/tdvorak/primora/apps/backend/internal/middleware"
-	apperrors "github.com/tdvorak/primora/apps/backend/internal/response"
-	"github.com/tdvorak/primora/apps/backend/internal/services"
+	"github.com/tdvorak/grille/apps/backend/internal/middleware"
+	apperrors "github.com/tdvorak/grille/apps/backend/internal/response"
+	"github.com/tdvorak/grille/apps/backend/internal/services"
 )
 
 const maxInboundBody = 256 * 1024 // external POSTs capped at 256 KiB
@@ -108,7 +108,11 @@ func (h *HTTPHandler) receiveInboundHook(c *gin.Context) {
 		apperrors.Abort(c, http.StatusRequestEntityTooLarge, "too_large", "body exceeds 256 KiB")
 		return
 	}
-	result, err := h.Platform.ReceiveInboundHook(c.Request.Context(), c.Param("token"), c.GetHeader("X-Primora-Signature"), body)
+	signature := c.GetHeader("X-Grille-Signature")
+	if signature == "" { // senders configured before the rename
+		signature = c.GetHeader("X-Primora-Signature")
+	}
+	result, err := h.Platform.ReceiveInboundHook(c.Request.Context(), c.Param("token"), signature, body)
 	if err != nil {
 		h.inboundError(c, err)
 		return
