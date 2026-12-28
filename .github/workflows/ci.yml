@@ -287,7 +287,12 @@ jobs:
           up -d --build
 
       - name: Run smoke checks
-        run: BASE_URL=http://localhost:15442 ./scripts/smoke-e2e.sh
+        run: |
+          host=localhost
+          if getent hosts host.docker.internal >/dev/null 2>&1; then
+            host=host.docker.internal
+          fi
+          BASE_URL="http://${host}:15442" ./scripts/smoke-e2e.sh
 
       - name: Dump logs on failure
         if: failure()
