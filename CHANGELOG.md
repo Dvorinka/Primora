@@ -2,6 +2,13 @@
 
 All notable changes to Grille (formerly Primora). Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.0.1] - 2026-12-28
+
+### Fixed
+
+- **Desktop bundles build on all platforms.** All Tauri application icons are now RGBA PNGs instead of palette/RGB PNGs, fixing the `tauri::generate_context!()` proc-macro panic on Linux, macOS, and Windows release builds.
+- **Security scan workflow moved to Parcelot.** CI scan naming, action, artifact paths, and scheduling now use the Parcelot workflow and report instead of the legacy Hexu workflow.
+
 ## [1.0.0] - 2026-12-22
 
 ### Changed
