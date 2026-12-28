@@ -1,0 +1,41 @@
+name: parcelot-scan
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parcelot-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  parcelot-scan:
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Run Parcelot CI scan
+        uses: Dvorinka/parcelot@c6c01a7dd64591a6bbaed30746ca01716160d8cb # main (v2.1.2)
+        with:
+          fail-on: critical
+          upload: ${{ secrets.PARCELOT_TOKEN != '' || secrets.HEXU_TOKEN != '' }}
+          url: https://parcelot.tdvorak.dev
+          token: ${{ secrets.PARCELOT_TOKEN || secrets.HEXU_TOKEN }}
+          sarif: .cache/parcelot.sarif
+          sbom: .cache/parcelot.cdx.json
+      - name: Upload Parcelot scan artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: parcelot-scan
+          if-no-files-found: ignore
+          path: |
+            .cache/parcelot.sarif
+            .cache/parcelot.cdx.json
