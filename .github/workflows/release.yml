@@ -391,21 +391,29 @@ jobs:
         with:
           image: ghcr.io/${{ env.GHCR_OWNER }}/grille-backend:${{ needs.verify.outputs.version }}
           format: cyclonedx-json
+          upload-artifact: false
+          upload-release-assets: false
           output-file: dist-release/sbom-backend.cdx.json
       - uses: anchore/sbom-action@v0
         with:
           image: ghcr.io/${{ env.GHCR_OWNER }}/grille-auth:${{ needs.verify.outputs.version }}
           format: cyclonedx-json
+          upload-artifact: false
+          upload-release-assets: false
           output-file: dist-release/sbom-auth.cdx.json
       - uses: anchore/sbom-action@v0
         with:
           image: ghcr.io/${{ env.GHCR_OWNER }}/grille-frontend:${{ needs.verify.outputs.version }}
           format: cyclonedx-json
+          upload-artifact: false
+          upload-release-assets: false
           output-file: dist-release/sbom-frontend.cdx.json
       - uses: anchore/sbom-action@v0
         with:
           path: .
           format: cyclonedx-json
+          upload-artifact: false
+          upload-release-assets: false
           output-file: dist-release/sbom-source.cdx.json
       - name: Attach SBOMs to the release
         env:
