@@ -5,11 +5,13 @@
     "access": "public"
   },
   "description": "Grille MCP server — operate projects, storage, keys and audit from any MCP client",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "grille-mcp": "dist/server.js"
   },
   "files": [
+    "LICENSE",
     "dist"
   ],
   "scripts": {

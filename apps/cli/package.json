@@ -2,11 +2,13 @@
   "name": "@grille/cli",
   "version": "1.0.1",
   "description": "Grille command-line client",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "grille": "dist/cli.js"
   },
   "files": [
+    "LICENSE",
     "dist"
   ],
   "scripts": {
